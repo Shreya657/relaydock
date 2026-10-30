@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.pnp/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+coverage/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# TypeScript
+*.tsbuildinfo
+
+# Local development
+.DS_Store
+Thumbs.db
+
+# IDE and editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Test artifacts
+playwright-report/
+test-results/
+
+# Generated Prisma client
+packages/db/generated/

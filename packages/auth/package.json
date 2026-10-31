@@ -1,0 +1,23 @@
+{
+  "name": "@relaydock/auth",
+  "version": "1.0.0",
+  "private": true,
+  "description": "",
+  "main": "index.js",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@better-auth/prisma-adapter": "^1.7.14",
+    "@relaydock/db": "workspace:*",
+    "@relaydock/auth": "workspace:*",
+    "better-auth": "^1.7.14"
+  }
+}

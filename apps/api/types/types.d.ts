@@ -13,5 +13,8 @@ declare module "fastify" {
 
   interface FastifyRequest {
     authSession: AuthSession;
+      apiKey?: ApiKey;
+    project?: Project;
   }
+ 
 }

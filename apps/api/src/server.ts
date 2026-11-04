@@ -6,6 +6,10 @@ import { fromNodeHeaders } from "better-auth/node";
 import { auth } from "@relaydock/auth";
 import { authenticate } from "./middleware/authenticate.js";
 import cors from "@fastify/cors";
+import { projectRoutes } from "./routes/project.js";
+import { apiKeyRoutes } from "./routes/apiKeys.js";
+import { endpointRoutes } from "./routes/endpoint.js";
+import { eventRoutes } from "./routes/event.js";
 
 
 const app = Fastify({
@@ -98,6 +102,11 @@ const start = async () => {
       port: 3001,
       host: "127.0.0.1",
     });
+   app.register(projectRoutes);
+   app.register(apiKeyRoutes);
+   app.register(endpointRoutes);
+   app.register(eventRoutes); 
+
   } catch (error) {
     app.log.error(error);
     process.exit(1);

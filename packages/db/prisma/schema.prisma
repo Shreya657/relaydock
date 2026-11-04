@@ -12,6 +12,15 @@ datasource db {
   provider = "postgresql"
 }
 
+//enums
+enum DeliveryStatus {
+  PENDING
+  PROCESSING
+  SUCCESS
+  RETRYING
+  FAILED
+}
+
 model User {
   id            String    @id
   name          String
@@ -22,6 +31,7 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  projects      Project[]
 
   @@unique([email])
   @@map("user")
@@ -74,3 +84,104 @@ model Verification {
   @@index([identifier])
   @@map("verification")
 }
+
+//application level
+model Project {
+  id          String     @id @default(cuid())
+  name        String
+  description String?
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  apiKeys     ApiKey[]
+  endpoints   Endpoint[]
+  events      Event[]
+
+  @@index([userId])
+  @@map("project")
+}
+
+model ApiKey {
+  id        String    @id @default(cuid())
+  name      String    @default("Default Key")
+  keyHash   String    @unique 
+  keyPrefix String             
+  projectId String
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  lastUsedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([projectId])
+  @@map("api_key")
+}
+
+model Endpoint {
+  id          String     @id @default(cuid())
+  name        String
+  url         String
+  description String?
+  secret      String     
+  eventsFilter String[]  @default(["*"]) 
+  isDisabled  Boolean    @default(false)
+  projectId   String
+  project     Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  deliveries  Delivery[]
+
+  @@index([projectId])
+  @@map("endpoint")
+}
+
+model Event {
+  id         String     @id @default(cuid())
+  eventType  String     
+  payload    Json       
+  projectId  String
+  project    Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdAt  DateTime   @default(now())
+  deliveries Delivery[]
+
+  @@index([projectId])
+  @@index([eventType])
+  @@map("event")
+}
+
+model Delivery {
+  id            String         @id @default(cuid())
+  status        DeliveryStatus @default(PENDING)
+  attemptsCount Int            @default(0)
+  maxAttempts   Int            @default(5)
+  nextAttemptAt DateTime       @default(now())
+  eventId       String
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  endpointId    String
+  endpoint      Endpoint       @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  attempts      Attempt[]
+
+  @@index([status, nextAttemptAt]) 
+  @@index([eventId])
+  @@index([endpointId])
+  @@map("delivery")
+}
+
+model Attempt {
+  id           String   @id @default(cuid())
+  attemptNo    Int
+  statusCode   Int?
+  responseBody String?
+  headers      Json?    
+  error        String?  
+  latencyMs    Int?     
+  deliveryId   String
+  delivery     Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+
+  @@index([deliveryId])
+  @@map("attempt")
+}
+

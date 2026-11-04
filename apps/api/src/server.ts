@@ -4,14 +4,20 @@ import prismaPlugin from "../plugins/prisma.js";
 import "dotenv/config";
 import { fromNodeHeaders } from "better-auth/node";
 import { auth } from "@relaydock/auth";
+import { authenticate } from "./middleware/authenticate.js";
+import cors from "@fastify/cors";
 
 
 const app = Fastify({
   logger: true,
 });
 
+app.register(cors, {
+  origin: ["http://localhost:3000"],
+  credentials: true,
+});
 
-
+app.decorateRequest("authSession", null);
 
 app.register(prismaPlugin);
 
@@ -73,6 +79,18 @@ app.route({
     }
   },
 });
+
+app.get(
+  "/api/me",
+  {
+    preHandler: authenticate,
+  },
+  async (request) => {
+    return {
+      user: request.authSession!.user,
+    };
+  },
+);
 
 const start = async () => {
   try {

@@ -13,9 +13,10 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@fastify/cors": "^11.4.0",
+    "@relaydock/auth": "workspace:*",
     "@relaydock/db": "workspace:*",
     "better-auth": "^1.7.14",
-    "@relaydock/auth": "workspace:*",
     "dotenv": "^18.0.9",
     "fastify": "^5.12.7",
     "fastify-plugin": "^6.0.1"

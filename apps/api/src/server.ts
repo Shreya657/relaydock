@@ -1,7 +1,7 @@
+import "dotenv/config";
 import Fastify from "fastify";
 import { prisma } from "@relaydock/db";
 import prismaPlugin from "../plugins/prisma.js";
-import "dotenv/config";
 import { fromNodeHeaders } from "better-auth/node";
 import { auth } from "@relaydock/auth";
 import { authenticate } from "./middleware/authenticate.js";
@@ -10,6 +10,7 @@ import { projectRoutes } from "./routes/project.js";
 import { apiKeyRoutes } from "./routes/apiKeys.js";
 import { endpointRoutes } from "./routes/endpoint.js";
 import { eventRoutes } from "./routes/event.js";
+import { manualReplayRoutes } from "./routes/manualReplay.js";
 
 
 const app = Fastify({
@@ -98,14 +99,18 @@ app.get(
 
 const start = async () => {
   try {
+     await prisma.$connect();
+      console.log("database connected");
+     app.register(projectRoutes);
+   app.register(apiKeyRoutes);
+   app.register(endpointRoutes);
+   app.register(eventRoutes); 
+   app.register(manualReplayRoutes);
     await app.listen({
       port: 3001,
       host: "127.0.0.1",
     });
-   app.register(projectRoutes);
-   app.register(apiKeyRoutes);
-   app.register(endpointRoutes);
-   app.register(eventRoutes); 
+  
 
   } catch (error) {
     app.log.error(error);

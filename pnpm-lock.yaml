@@ -239,6 +239,9 @@ importers:
       '@relaydock/db':
         specifier: workspace:*
         version: link:../../packages/db
+      dotenv:
+        specifier: ^18.0.9
+        version: 18.0.9
     devDependencies:
       '@types/node':
         specifier: ^26.6.6

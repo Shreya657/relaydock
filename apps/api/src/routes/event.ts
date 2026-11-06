@@ -61,4 +61,7 @@ export async function eventRoutes(fastify: FastifyInstance) {
       },
     });
   });
+
+
+  
 }

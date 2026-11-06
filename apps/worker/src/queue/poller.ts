@@ -1,0 +1,90 @@
+import { prisma } from "@relaydock/db";
+import type { DeliveryStatus } from "@relaydock/db";
+
+export interface ClaimedJob {
+  deliveryId: string;
+  eventId: string;
+  endpointId: string;
+  eventType: string;
+  payload: Record<string, any>;
+  targetUrl: string;
+  secret: string;
+  attemptsCount: number;
+  maxAttempts: number;
+}
+
+
+export async function claimDueDeliveries(batchSize = 10): Promise<ClaimedJob[]> {
+  const now = new Date();
+
+  return await prisma.$transaction(async (tx) => {
+    // fetch & lock due deliveries without blocking other concurrent workers
+    const dueDeliveries = await tx.$queryRaw<
+      Array<{
+        id: string;
+        eventId: string;
+        endpointId: string;
+        attemptsCount: number;
+        maxAttempts: number;
+      }>
+    >`
+      SELECT d.id, d."eventId", d."endpointId", d."attemptsCount", d."maxAttempts"
+      FROM "delivery" d
+      WHERE d.status IN ('PENDING', 'RETRYING')
+        AND d."nextAttemptAt" <= ${now}
+      ORDER BY d."nextAttemptAt" ASC
+      LIMIT ${batchSize}
+      FOR UPDATE SKIP LOCKED;
+    `;
+
+    if (dueDeliveries.length === 0) {
+      return [];
+    }
+
+    const claimedIds = dueDeliveries.map((d) => d.id);
+
+    // Mark claimed rows as 'PROCESSING' atomically within the same transaction
+    await tx.delivery.updateMany({
+      where: { id: { in: claimedIds } },
+      data: {
+        status: "PROCESSING" as DeliveryStatus,
+        updatedAt: new Date(),
+      },
+    });
+
+    // Hydrate event payload and endpoint details for claimed jobs
+    const fullJobs = await tx.delivery.findMany({
+      where: { id: { in: claimedIds } },
+      include: {
+        event: {
+          select: {
+            eventType: true,
+            payload: true,
+          },
+        },
+        endpoint: {
+          select: {
+            url: true,
+            secret: true,
+            isDisabled: true,
+          },
+        },
+      },
+    });
+
+    // Map DB records into strongly-typed worker jobs
+    return fullJobs
+      .filter((j) => !j.endpoint.isDisabled) // Ignore manually disabled endpoints
+      .map((j) => ({
+        deliveryId: j.id,
+        eventId: j.eventId,
+        endpointId: j.endpointId,
+        eventType: j.event.eventType,
+        payload: j.event.payload as Record<string, any>,
+        targetUrl: j.endpoint.url,
+        secret: j.endpoint.secret,
+        attemptsCount: j.attemptsCount,
+        maxAttempts: j.maxAttempts,
+      }));
+  });
+}

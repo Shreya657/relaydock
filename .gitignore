@@ -38,3 +38,9 @@ test-results/
 
 # Generated Prisma client
 packages/db/generated/
+
+# SDK test scripts with local secret keys
+packages/node/src/test-sdk.ts
+
+# NPM package tarballs
+*.tgz

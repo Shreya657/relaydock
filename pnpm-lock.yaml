@@ -195,7 +195,11 @@ settings:
 
 importers:
 
-  .: {}
+  .:
+    dependencies:
+      relaydock-node:
+        specifier: ^1.0.0
+        version: 1.0.0
 
   apps/api:
     dependencies:
@@ -1922,6 +1926,9 @@ packages:
   real-require@1.0.0:
     resolution: {integrity: sha512-P4nbQYQfePJxRSmY+v/KINxVucm4NF3p3s7pJveMTtom52FR4YGltUQLB8idDXwDDWW+eYrWDFbuzUnjoWHF7g==}
 
+  relaydock-node@1.0.0:
+    resolution: {integrity: sha512-tLdJ9bt67CcSBvoQIQfn+euj0u3ZOtTfbqld+KjetAQ+90iEYlL9nYj73nf1xEZ8cHds0no+uAA/c6N6CTPpfA==}
+
   remeda@2.33.4:
     resolution: {integrity: sha512-ygHswjlc/opg2VrtiYvUOPLjxjtdKvjGz1/plDhkG66hjNjFr1xmfrs2ClNFo/E6TyUFiwYNh53bKV26oBoMGQ==}
 
@@ -3466,6 +3473,8 @@ snapshots:
   readdirp@5.1.1: {}
 
   real-require@1.0.0: {}
+
+  relaydock-node@1.0.0: {}
 
   remeda@2.33.4: {}
 

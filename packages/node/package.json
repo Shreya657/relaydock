@@ -1,5 +1,5 @@
 {
-  "name": "@relaydock/node",
+  "name": "relaydock-node",
   "version": "1.0.0",
   "description": "Official Node.js SDK for RelayDock Webhook Engine",
   "main": "./dist/index.js",

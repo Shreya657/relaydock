@@ -12,14 +12,16 @@ import { endpointRoutes } from "./routes/endpoint.js";
 import { eventRoutes } from "./routes/event.js";
 import { manualReplayRoutes } from "./routes/manualReplay.js";
 
-
 const app = Fastify({
   logger: true,
 });
 
-app.register(cors, {
+// Configure CORS for Next.js frontend
+await app.register(cors, {
   origin: ["http://localhost:3000"],
   credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "Cookie"],
 });
 
 app.decorateRequest("authSession", null);
@@ -33,6 +35,7 @@ app.get("/health", async () => {
     timestamp: new Date().toISOString(),
   };
 });
+
 app.get("/db", async () => {
   await app.prisma.$queryRaw`SELECT 1`;
 
@@ -42,25 +45,30 @@ app.get("/db", async () => {
   };
 });
 
+// Mount BetterAuth handler for ALL HTTP verbs under /api/auth/*
 app.route({
-  method: ["GET", "POST"],
+  method: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
   url: "/api/auth/*",
 
   async handler(request, reply) {
     try {
       const url = new URL(
         request.url,
-        `http://${request.headers.host}`,
+        `http://${request.headers.host || "localhost:3001"}`
       );
 
       const headers = fromNodeHeaders(request.headers);
 
+      // Handle raw body serialization cleanly
+      const body =
+        request.body && Object.keys(request.body).length > 0
+          ? JSON.stringify(request.body)
+          : undefined;
+
       const authRequest = new Request(url.toString(), {
         method: request.method,
         headers,
-        ...(request.body
-          ? { body: JSON.stringify(request.body) }
-          : {}),
+        body,
       });
 
       const response = await auth.handler(authRequest);
@@ -72,7 +80,7 @@ app.route({
       });
 
       return reply.send(
-        response.body ? await response.text() : null,
+        response.body ? await response.text() : null
       );
     } catch (error) {
       request.log.error(error, "Authentication handler failed");
@@ -94,24 +102,24 @@ app.get(
     return {
       user: request.authSession!.user,
     };
-  },
+  }
 );
 
 const start = async () => {
   try {
-     await prisma.$connect();
-      console.log("database connected");
-     app.register(projectRoutes);
-   app.register(apiKeyRoutes);
-   app.register(endpointRoutes);
-   app.register(eventRoutes); 
-   app.register(manualReplayRoutes);
+    await prisma.$connect();
+    console.log("database connected");
+
+    app.register(projectRoutes);
+    app.register(apiKeyRoutes);
+    app.register(endpointRoutes);
+    app.register(eventRoutes);
+    app.register(manualReplayRoutes);
+
     await app.listen({
       port: 3001,
       host: "127.0.0.1",
     });
-  
-
   } catch (error) {
     app.log.error(error);
     process.exit(1);

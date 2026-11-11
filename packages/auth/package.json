@@ -17,7 +17,6 @@
   "dependencies": {
     "@better-auth/prisma-adapter": "^1.7.14",
     "@relaydock/db": "workspace:*",
-    "@relaydock/auth": "workspace:*",
     "better-auth": "^1.7.14"
   }
 }

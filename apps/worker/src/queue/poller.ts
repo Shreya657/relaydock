@@ -17,6 +17,7 @@ export interface ClaimedJob {
 export async function claimDueDeliveries(batchSize = 10): Promise<ClaimedJob[]> {
   const now = new Date();
   const STALE_THRESHOLD_SECONDS = 300; // 5 minutes
+  const staleBefore = new Date(now.getTime() - STALE_THRESHOLD_SECONDS * 1000);
 
   return await prisma.$transaction(async (tx) => {
     // fetch & lock due deliveries without blocking other concurrent workers
@@ -31,9 +32,9 @@ export async function claimDueDeliveries(batchSize = 10): Promise<ClaimedJob[]> 
     >`
       SELECT d.id, d."eventId", d."endpointId", d."attemptsCount", d."maxAttempts"
       FROM "delivery" d
-      WHERE (d.status IN ('PENDING', 'RETRYING') AND d."nextAttemptAt" <= ${now})
+      WHERE (d.status IN ('PENDING', 'RETRYING') AND d."nextAttemptAt" <= ${now}::timestamp)
         OR
-        (d.status = 'PROCESSING' AND d."updatedAt" <= ${now} - (${STALE_THRESHOLD_SECONDS} || ' seconds')::INTERVAL)
+        (d.status = 'PROCESSING' AND d."updatedAt"<= ${staleBefore}::timestamp)
       ORDER BY d."nextAttemptAt" ASC
       LIMIT ${batchSize}
       FOR UPDATE SKIP LOCKED;

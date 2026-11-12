@@ -170,4 +170,92 @@ export async function projectRoutes(fastify: FastifyInstance) {
       message: "Project deleted successfully",
     });
   });
+
+  // Get live telemetry & summary stats for a project
+fastify.get("/v1/projects/:id/stats", async (request, reply) => {
+  const userId = request.authSession!.user.id;
+  const { id } = projectParamsSchema.parse(request.params);
+
+  const project = await prisma.project.findFirst({
+    where: { id, userId },
+    include: {
+      _count: {
+        select: {
+          endpoints: true,
+          apiKeys: true,
+          events: true,
+        },
+      },
+    },
+  });
+
+  if (!project) {
+    return reply.status(404).send({
+      error: "Not Found",
+      message: "Project not found or access denied",
+    });
+  }
+
+  // Group deliveries by status for this project
+  const deliveryGroups = await prisma.delivery.groupBy({
+    by: ["status"],
+    where: {
+      event: { projectId: id },
+    },
+    _count: {
+      _all: true,
+    },
+  });
+
+  const breakdown = {
+    SUCCESS: 0,
+    FAILED: 0,
+    PENDING: 0,
+    PROCESSING: 0,
+    RETRYING: 0,
+  };
+
+  for (const row of deliveryGroups) {
+    breakdown[row.status] = row._count._all;
+  }
+
+  const totalDeliveries = Object.values(breakdown).reduce((a, b) => a + b, 0);
+  const completedDeliveries = breakdown.SUCCESS + breakdown.FAILED;
+  const successRate =
+    completedDeliveries > 0
+      ? Math.round((breakdown.SUCCESS / completedDeliveries) * 1000) / 10
+      : 100;
+
+  // Fetch 5 most recent events for quick overview feed
+  const recentEvents = await prisma.event.findMany({
+    where: { projectId: id },
+    orderBy: { createdAt: "desc" },
+    take: 5,
+    select: {
+      id: true,
+      eventType: true,
+      createdAt: true,
+      deliveries: {
+        select: {
+          status: true,
+        },
+      },
+    },
+  });
+
+  return reply.send({
+    success: true,
+    data: {
+      counts: {
+        endpoints: project._count.endpoints,
+        apiKeys: project._count.apiKeys,
+        events: project._count.events,
+        deliveries: totalDeliveries,
+      },
+      deliveries: breakdown,
+      successRate,
+      recentEvents,
+    },
+  });
+});
 }

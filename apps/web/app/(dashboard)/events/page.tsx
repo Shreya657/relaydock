@@ -1,0 +1,785 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Activity,
+  Search,
+  RefreshCw,
+  FolderKanban,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  RotateCcw,
+  ChevronRight,
+  X,
+  Copy,
+  Check,
+  Webhook,
+  ChevronDown,
+  ChevronUp,
+  AlertCircle,
+  Loader2,
+} from "lucide-react";
+import { useProject } from "@/context/proj-context";
+
+type DeliveryStatus = "PENDING" | "PROCESSING" | "SUCCESS" | "RETRYING" | "FAILED";
+
+interface AttemptSummary {
+  statusCode: number | null;
+  latencyMs: number | null;
+}
+
+interface DeliverySummary {
+  id: string;
+  status: DeliveryStatus;
+  attemptsCount: number;
+  maxAttempts: number;
+  nextAttemptAt: string;
+  updatedAt: string;
+  endpoint: {
+    id: string;
+    name: string;
+    url: string;
+  };
+  attempts: AttemptSummary[];
+}
+
+interface EventListItem {
+  id: string;
+  eventType: string;
+  projectId: string;
+  createdAt: string;
+  deliveries: DeliverySummary[];
+}
+
+interface AttemptDetail {
+  id: string;
+  attemptNo: number;
+  statusCode: number | null;
+  responseBody: string | null;
+  headers: Record<string, any> | null;
+  error: string | null;
+  latencyMs: number | null;
+  createdAt: string;
+}
+
+interface DeliveryDetail {
+  id: string;
+  status: DeliveryStatus;
+  attemptsCount: number;
+  maxAttempts: number;
+  nextAttemptAt: string;
+  createdAt: string;
+  updatedAt: string;
+  endpoint: {
+    id: string;
+    name: string;
+    url: string;
+    isDisabled: boolean;
+  };
+  attempts: AttemptDetail[];
+}
+
+interface EventDetail {
+  id: string;
+  eventType: string;
+  payload: Record<string, any>;
+  projectId: string;
+  createdAt: string;
+  deliveries: DeliveryDetail[];
+}
+
+const STATUS_FILTERS: Array<"ALL" | DeliveryStatus> = [
+  "ALL",
+  "SUCCESS",
+  "PENDING",
+  "PROCESSING",
+  "RETRYING",
+  "FAILED",
+];
+
+export default function EventsPage() {
+  const { activeProject, loading: projectLoading } = useProject();
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+
+  // Stream State
+  const [events, setEvents] = useState<EventListItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchEventType, setSearchEventType] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | DeliveryStatus>("ALL");
+  const [autoRefresh, setAutoRefresh] = useState(false);
+
+  // Slide-Over Inspector State
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+  const [inspectedEvent, setInspectedEvent] = useState<EventDetail | null>(null);
+  const [inspectorLoading, setInspectorLoading] = useState(false);
+  const [replayingDeliveryId, setReplayingDeliveryId] = useState<string | null>(null);
+  const [expandedAttempts, setExpandedAttempts] = useState<Record<string, boolean>>({});
+  const [copiedPayload, setCopiedPayload] = useState(false);
+
+  // Fetch Event Stream
+  const fetchEvents = useCallback(
+    async (silent = false) => {
+      if (!activeProject) {
+        setEvents([]);
+        setLoading(false);
+        return;
+      }
+
+      try {
+        if (!silent) setLoading(true);
+        const params = new URLSearchParams();
+        if (searchEventType.trim()) params.set("eventType", searchEventType.trim());
+        if (statusFilter !== "ALL") params.set("status", statusFilter);
+
+        const res = await fetch(
+          `${apiBase}/v1/projects/${activeProject.id}/events?${params.toString()}`,
+          {
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+          }
+        );
+
+        if (res.ok) {
+          const body = await res.json();
+          setEvents(body.data || []);
+        }
+      } catch (err) {
+        console.error("Failed to fetch events", err);
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [activeProject, apiBase, searchEventType, statusFilter]
+  );
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchEvents();
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [fetchEvents]);
+
+  // Optional 5s Live Polling
+  useEffect(() => {
+    if (!autoRefresh || !activeProject) return;
+    const interval = setInterval(() => {
+      fetchEvents(true);
+      if (selectedEventId) {
+        fetchEventDetail(selectedEventId, true);
+      }
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [autoRefresh, activeProject, fetchEvents, selectedEventId]);
+
+  // Fetch Single Event + Deliveries + Attempts for Inspector
+  const fetchEventDetail = useCallback(
+    async (eventId: string, silent = false) => {
+      if (!activeProject) return;
+      try {
+        if (!silent) setInspectorLoading(true);
+        const res = await fetch(
+          `${apiBase}/v1/projects/${activeProject.id}/events/${eventId}`,
+          {
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+          }
+        );
+        if (res.ok) {
+          const body = await res.json();
+          setInspectedEvent(body.data);
+        }
+      } catch (err) {
+        console.error("Failed to inspect event", err);
+      } finally {
+        if (!silent) setInspectorLoading(false);
+      }
+    },
+    [activeProject, apiBase]
+  );
+
+  const openInspector = (eventId: string) => {
+    setSelectedEventId(eventId);
+    setInspectedEvent(null);
+    setExpandedAttempts({});
+    fetchEventDetail(eventId);
+  };
+
+  const closeInspector = () => {
+    setSelectedEventId(null);
+    setInspectedEvent(null);
+  };
+
+  // Manual Replay Handler
+  const handleReplayDelivery = async (deliveryId: string) => {
+    if (!selectedEventId) return;
+    try {
+      setReplayingDeliveryId(deliveryId);
+      const res = await fetch(`${apiBase}/v1/deliveries/${deliveryId}/replay`, {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (res.ok) {
+        await Promise.all([
+          fetchEventDetail(selectedEventId, true),
+          fetchEvents(true),
+        ]);
+      }
+    } catch (err) {
+      console.error("Failed to replay delivery", err);
+    } finally {
+      setReplayingDeliveryId(null);
+    }
+  };
+
+  const copyPayload = () => {
+    if (!inspectedEvent) return;
+    navigator.clipboard.writeText(JSON.stringify(inspectedEvent.payload, null, 2));
+    setCopiedPayload(true);
+    setTimeout(() => setCopiedPayload(false), 2000);
+  };
+
+  const toggleAttemptExpand = (attemptId: string) => {
+    setExpandedAttempts((prev) => ({ ...prev, [attemptId]: !prev[attemptId] }));
+  };
+
+  // Status Badge Helper
+  const renderStatusBadge = (status: DeliveryStatus) => {
+    switch (status) {
+      case "SUCCESS":
+        return (
+          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
+            <CheckCircle2 className="h-3 w-3" />
+            SUCCESS
+          </span>
+        );
+      case "FAILED":
+        return (
+          <span className="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-[10px] font-medium text-red-400">
+            <XCircle className="h-3 w-3" />
+            FAILED
+          </span>
+        );
+      case "RETRYING":
+        return (
+          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-400">
+            <RotateCcw className="h-3 w-3" />
+            RETRYING
+          </span>
+        );
+      case "PROCESSING":
+        return (
+          <span className="inline-flex items-center gap-1 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-medium text-cyan-400">
+            <Loader2 className="h-3 w-3 animate-spin" />
+            PROCESSING
+          </span>
+        );
+      default:
+        return (
+          <span className="inline-flex items-center gap-1 rounded-full border border-zinc-700 bg-zinc-800/80 px-2 py-0.5 text-[10px] font-medium text-zinc-300">
+            <Clock className="h-3 w-3" />
+            PENDING
+          </span>
+        );
+    }
+  };
+
+  // Aggregate Delivery Summary Pill for Stream Row
+  const renderEventDeliverySummary = (deliveries: DeliverySummary[]) => {
+    if (deliveries.length === 0) {
+      return (
+        <span className="rounded border border-zinc-800 bg-zinc-950 px-2 py-0.5 text-[10px] text-zinc-500">
+          No matching endpoints
+        </span>
+      );
+    }
+
+    const successCount = deliveries.filter((d) => d.status === "SUCCESS").length;
+    const failedCount = deliveries.filter((d) => d.status === "FAILED").length;
+    const retryingCount = deliveries.filter((d) => d.status === "RETRYING").length;
+
+    if (failedCount > 0) {
+      return (
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 text-[10px] text-red-400">
+          <XCircle className="h-3 w-3" />
+          {successCount}/{deliveries.length} delivered · {failedCount} failed
+        </span>
+      );
+    }
+
+    if (retryingCount > 0) {
+      return (
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[10px] text-amber-400">
+          <RotateCcw className="h-3 w-3" />
+          {successCount}/{deliveries.length} delivered · {retryingCount} retrying
+        </span>
+      );
+    }
+
+    if (successCount === deliveries.length) {
+      return (
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] text-emerald-400">
+          <CheckCircle2 className="h-3 w-3" />
+          {successCount}/{deliveries.length} delivered
+        </span>
+      );
+    }
+
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-800/80 px-2.5 py-0.5 text-[10px] text-zinc-300">
+        <Clock className="h-3 w-3" />
+        {successCount}/{deliveries.length} queued
+      </span>
+    );
+  };
+
+  if (projectLoading) {
+    return (
+      <div className="flex h-64 items-center justify-center font-mono text-xs text-zinc-500">
+        Loading project workspace...
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 font-mono">
+      {/* Header Bar */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-white">
+            Events & Delivery Logs
+          </h1>
+          <p className="text-xs text-zinc-400">
+            Inspect webhook payloads, HTTP attempt logs, and replay failed deliveries for{" "}
+            {activeProject ? activeProject.name : "your workspace"}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setAutoRefresh(!autoRefresh)}
+            className={`h-8 gap-1.5 text-xs ${
+              autoRefresh
+                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
+                : "border-zinc-800 text-zinc-400"
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                autoRefresh ? "bg-emerald-400 animate-pulse" : "bg-zinc-600"
+              }`}
+            />
+            {autoRefresh ? "Live (5s)" : "Auto-Refresh Off"}
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => fetchEvents()}
+            disabled={!activeProject || loading}
+            className="h-8 gap-1.5 text-xs border-zinc-800"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </Button>
+        </div>
+      </div>
+
+      {/* Filter & Search Controls */}
+      {activeProject && (
+        <div className="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative w-full sm:max-w-xs">
+            <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+            <Input
+              type="text"
+              placeholder="Filter by eventType (e.g. user.created)"
+              value={searchEventType}
+              onChange={(e) => setSearchEventType(e.target.value)}
+              className="h-8 pl-9 text-xs bg-zinc-950 border-zinc-800"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {STATUS_FILTERS.map((st) => (
+              <button
+                key={st}
+                onClick={() => setStatusFilter(st)}
+                className={`rounded-md px-2.5 py-1 text-[10px] font-semibold transition ${
+                  statusFilter === st
+                    ? "bg-emerald-500 text-black"
+                    : "border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200"
+                }`}
+              >
+                {st}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Main Content */}
+      {!activeProject ? (
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 p-12 text-center">
+          <FolderKanban className="h-10 w-10 text-zinc-600 mb-3" />
+          <h3 className="text-sm font-semibold text-zinc-300">No Active Project</h3>
+          <p className="mt-1 text-xs text-zinc-500">
+            Select or create a project first to inspect incoming webhook events.
+          </p>
+        </div>
+      ) : loading ? (
+        <div className="space-y-2.5">
+          {[1, 2, 3, 4].map((i) => (
+            <div
+              key={i}
+              className="h-14 animate-pulse rounded-xl border border-zinc-800 bg-zinc-900/40"
+            />
+          ))}
+        </div>
+      ) : events.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 p-12 text-center">
+          <Activity className="h-10 w-10 text-zinc-600 mb-3" />
+          <h3 className="text-sm font-semibold text-zinc-300">No Events Found</h3>
+          <p className="mt-1 text-xs text-zinc-500 max-w-md">
+            Send a <code className="text-emerald-400">POST /v1/events</code> request using your project API key to see real-time webhook ingestion and delivery logs here.
+          </p>
+        </div>
+      ) : (
+        /* Event Stream Table */
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 overflow-hidden">
+          <div className="grid grid-cols-12 border-b border-zinc-800 bg-zinc-950/60 px-4 py-3 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+            <div className="col-span-4">Event Type</div>
+            <div className="col-span-3">Event ID</div>
+            <div className="col-span-3">Delivery Status</div>
+            <div className="col-span-2 text-right">Ingested At</div>
+          </div>
+
+          <div className="divide-y divide-zinc-800/60">
+            {events.map((evt) => {
+              const isSelected = selectedEventId === evt.id;
+              return (
+                <button
+                  key={evt.id}
+                  type="button"
+                  onClick={() => openInspector(evt.id)}
+                  className={`grid w-full grid-cols-12 items-center px-4 py-3.5 text-left text-xs transition ${
+                    isSelected
+                      ? "bg-emerald-500/10"
+                      : "hover:bg-zinc-900/80"
+                  }`}
+                >
+                  {/* Event Type */}
+                  <div className="col-span-4 flex items-center gap-2 pr-2">
+                    <span className="rounded border border-cyan-500/20 bg-cyan-500/10 px-2 py-0.5 text-[11px] font-semibold text-cyan-300 truncate">
+                      {evt.eventType}
+                    </span>
+                  </div>
+
+                  {/* Event ID */}
+                  <div className="col-span-3">
+                    <code className="text-[11px] text-zinc-400">{evt.id}</code>
+                  </div>
+
+                  {/* Delivery Health Summary */}
+                  <div className="col-span-3">
+                    {renderEventDeliverySummary(evt.deliveries)}
+                  </div>
+
+                  {/* Timestamp + Chevron */}
+                  <div className="col-span-2 flex items-center justify-end gap-2 text-[11px] text-zinc-400">
+                    <span>
+                      {new Date(evt.createdAt).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        second: "2-digit",
+                      })}
+                    </span>
+                    <ChevronRight className="h-4 w-4 text-zinc-600" />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Slide-Over Event & Delivery Inspector Drawer */}
+      {selectedEventId && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs">
+          <div className="flex h-full w-full max-w-2xl flex-col border-l border-zinc-800 bg-zinc-950 shadow-2xl">
+            {/* Drawer Header */}
+            <div className="flex items-center justify-between border-b border-zinc-800 px-6 py-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">
+                    Event Inspector
+                  </span>
+                  {inspectedEvent && (
+                    <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-[11px] font-semibold text-cyan-300">
+                      {inspectedEvent.eventType}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-xs text-zinc-400 font-mono">
+                  ID: {selectedEventId}
+                </p>
+              </div>
+
+              <button
+                onClick={closeInspector}
+                className="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 hover:bg-zinc-900 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Drawer Body */}
+            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+              {inspectorLoading || !inspectedEvent ? (
+                <div className="flex h-48 items-center justify-center text-xs text-zinc-500">
+                  Loading event payload & attempt logs...
+                </div>
+              ) : (
+                <>
+                  {/* Metadata Grid */}
+                  <div className="grid grid-cols-2 gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 text-xs">
+                    <div>
+                      <span className="text-[10px] uppercase text-zinc-500">
+                        Ingested Timestamp
+                      </span>
+                      <p className="mt-0.5 text-zinc-200">
+                        {new Date(inspectedEvent.createdAt).toLocaleString()}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-[10px] uppercase text-zinc-500">
+                        Matched Endpoints
+                      </span>
+                      <p className="mt-0.5 text-zinc-200">
+                        {inspectedEvent.deliveries.length} destination(s)
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* JSON Payload Viewer */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                        Event Payload
+                      </h3>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={copyPayload}
+                        className="h-7 gap-1.5 text-[11px] text-zinc-400 hover:text-white"
+                      >
+                        {copiedPayload ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-emerald-400" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" />
+                            Copy JSON
+                          </>
+                        )}
+                      </Button>
+                    </div>
+
+                    <pre className="max-h-64 overflow-auto rounded-xl border border-zinc-800 bg-zinc-900/80 p-4 text-[11px] leading-relaxed text-emerald-300 font-mono">
+                      {JSON.stringify(inspectedEvent.payload, null, 2)}
+                    </pre>
+                  </div>
+
+                  {/* Deliveries & Attempt History */}
+                  <div className="space-y-3">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                      Endpoint Deliveries ({inspectedEvent.deliveries.length})
+                    </h3>
+
+                    {inspectedEvent.deliveries.length === 0 ? (
+                      <div className="rounded-xl border border-dashed border-zinc-800 p-6 text-center text-xs text-zinc-500">
+                        No active endpoints subscribed to{" "}
+                        <code className="text-zinc-300">{inspectedEvent.eventType}</code>{" "}
+                        when this event was ingested.
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {inspectedEvent.deliveries.map((delivery) => (
+                          <div
+                            key={delivery.id}
+                            className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 space-y-3"
+                          >
+                            {/* Delivery Header + Replay Button */}
+                            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                              <div className="space-y-1">
+                                <div className="flex items-center gap-2">
+                                  <Webhook className="h-3.5 w-3.5 text-teal-400" />
+                                  <span className="text-xs font-bold text-white">
+                                    {delivery.endpoint.name}
+                                  </span>
+                                  {renderStatusBadge(delivery.status)}
+                                </div>
+                                <code className="block text-[11px] text-zinc-400 break-all">
+                                  {delivery.endpoint.url}
+                                </code>
+                                <div className="text-[10px] text-zinc-500">
+                                  Attempts: {delivery.attemptsCount} / {delivery.maxAttempts} · Delivery ID: {delivery.id}
+                                </div>
+                              </div>
+
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleReplayDelivery(delivery.id)}
+                                disabled={replayingDeliveryId === delivery.id}
+                                className="h-8 shrink-0 gap-1.5 border-emerald-500/30 bg-emerald-500/10 text-xs text-emerald-400 hover:bg-emerald-500/20"
+                              >
+                                <RotateCcw
+                                  className={`h-3.5 w-3.5 ${
+                                    replayingDeliveryId === delivery.id
+                                      ? "animate-spin"
+                                      : ""
+                                  }`}
+                                />
+                                {replayingDeliveryId === delivery.id
+                                  ? "Re-queuing..."
+                                  : "Replay"}
+                              </Button>
+                            </div>
+
+                            {/* Attempt Logs List */}
+                            <div className="border-t border-zinc-800/80 pt-3 space-y-2">
+                              <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">
+                                HTTP Attempt Logs ({delivery.attempts.length})
+                              </span>
+
+                              {delivery.attempts.length === 0 ? (
+                                <p className="text-[11px] italic text-zinc-500">
+                                  Waiting for worker pickup (next attempt scheduled for{" "}
+                                  {new Date(delivery.nextAttemptAt).toLocaleTimeString()})
+                                </p>
+                              ) : (
+                                <div className="space-y-2">
+                                  {delivery.attempts.map((attempt) => {
+                                    const isExpanded =
+                                      expandedAttempts[attempt.id] || false;
+                                    const isHttpOk =
+                                      attempt.statusCode !== null &&
+                                      attempt.statusCode >= 200 &&
+                                      attempt.statusCode < 300;
+
+                                    return (
+                                      <div
+                                        key={attempt.id}
+                                        className="rounded-lg border border-zinc-800 bg-zinc-950 overflow-hidden"
+                                      >
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            toggleAttemptExpand(attempt.id)
+                                          }
+                                          className="flex w-full items-center justify-between px-3 py-2 text-[11px] hover:bg-zinc-900/70"
+                                        >
+                                          <div className="flex items-center gap-2.5">
+                                            <span className="text-zinc-500">
+                                              #{attempt.attemptNo}
+                                            </span>
+                                            {attempt.statusCode ? (
+                                              <span
+                                                className={`rounded px-1.5 py-0.5 font-bold ${
+                                                  isHttpOk
+                                                    ? "bg-emerald-500/10 text-emerald-400"
+                                                    : "bg-red-500/10 text-red-400"
+                                                }`}
+                                              >
+                                                HTTP {attempt.statusCode}
+                                              </span>
+                                            ) : (
+                                              <span className="rounded bg-red-500/10 px-1.5 py-0.5 font-bold text-red-400">
+                                                NETWORK ERROR
+                                              </span>
+                                            )}
+                                            {attempt.latencyMs !== null && (
+                                              <span className="text-zinc-500">
+                                                {attempt.latencyMs}ms
+                                              </span>
+                                            )}
+                                          </div>
+
+                                          <div className="flex items-center gap-2 text-zinc-500">
+                                            <span>
+                                              {new Date(
+                                                attempt.createdAt
+                                              ).toLocaleTimeString()}
+                                            </span>
+                                            {isExpanded ? (
+                                              <ChevronUp className="h-3.5 w-3.5" />
+                                            ) : (
+                                              <ChevronDown className="h-3.5 w-3.5" />
+                                            )}
+                                          </div>
+                                        </button>
+
+                                        {isExpanded && (
+                                          <div className="border-t border-zinc-800 p-3 space-y-2.5 text-[11px]">
+                                            {attempt.error && (
+                                              <div className="flex items-start gap-2 rounded border border-red-900/50 bg-red-950/30 p-2 text-red-400">
+                                                <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                                                <span className="break-all">
+                                                  {attempt.error}
+                                                </span>
+                                              </div>
+                                            )}
+
+                                            {attempt.headers && (
+                                              <div>
+                                                <span className="text-[10px] uppercase text-zinc-500">
+                                                  Request Headers
+                                                </span>
+                                                <pre className="mt-1 max-h-28 overflow-auto rounded bg-zinc-900 p-2 text-[10px] text-zinc-300">
+                                                  {JSON.stringify(
+                                                    attempt.headers,
+                                                    null,
+                                                    2
+                                                  )}
+                                                </pre>
+                                              </div>
+                                            )}
+
+                                            <div>
+                                              <span className="text-[10px] uppercase text-zinc-500">
+                                                Response Body
+                                              </span>
+                                              <pre className="mt-1 max-h-32 overflow-auto rounded bg-zinc-900 p-2 text-[10px] text-zinc-300 whitespace-pre-wrap break-all">
+                                                {attempt.responseBody ||
+                                                  "(Empty response body)"}
+                                              </pre>
+                                            </div>
+                                          </div>
+                                        )}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

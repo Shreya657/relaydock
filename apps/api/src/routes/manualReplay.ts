@@ -7,19 +7,40 @@ export async function manualReplayRoutes(fastify: FastifyInstance) {
 fastify.post("/v1/deliveries/:id/replay", { preHandler: authenticate }, async (request, reply) => {
   const { id } = request.params as { id: string };
 
-  const delivery = await prisma.delivery.findUnique({
-    where: { id },
+  const delivery = await prisma.delivery.findFirst({
+    where: { id ,
+      event: {
+        project: {
+          userId: request.authSession!.user.id,
+        },
+      },
+    },
+   
   });
 
   if (!delivery) {
     return reply.status(404).send({ error: "Delivery not found" });
   }
 
+  if (delivery.status === "PENDING" || delivery.status === "PROCESSING") {
+      return reply.status(409).send({
+        error: "Conflict",
+        message: "Delivery is already queued or currently processing",
+      });
+    }
+
+
+    const nextMaxAttempts =
+      delivery.attemptsCount >= delivery.maxAttempts
+        ? delivery.attemptsCount + 1
+        : delivery.maxAttempts;
+
   // Reset the delivery state so the worker claims it immediately on the next poll cycle
   const updatedDelivery = await prisma.delivery.update({
     where: { id },
     data: {
       status: "PENDING",
+      attemptsCount: nextMaxAttempts,
       nextAttemptAt: new Date(), // Immediate execution
       updatedAt: new Date(),
     },
@@ -31,4 +52,6 @@ fastify.post("/v1/deliveries/:id/replay", { preHandler: authenticate }, async (r
     data: updatedDelivery,
   });
 });
+
+
 }

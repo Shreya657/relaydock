@@ -21,8 +21,11 @@ import {
   ChevronUp,
   AlertCircle,
   Loader2,
+  Send,
 } from "lucide-react";
 import { useProject } from "@/context/proj-context";
+import { EndpointOption, SendTestEventModal } from "@/app/component/modal/sendTest";
+import { BulkReplayModal } from "@/app/component/modal/bulkReplay";
 
 type DeliveryStatus = "PENDING" | "PROCESSING" | "SUCCESS" | "RETRYING" | "FAILED";
 
@@ -118,6 +121,27 @@ export default function EventsPage() {
   const [replayingDeliveryId, setReplayingDeliveryId] = useState<string | null>(null);
   const [expandedAttempts, setExpandedAttempts] = useState<Record<string, boolean>>({});
   const [copiedPayload, setCopiedPayload] = useState(false);
+
+  const [isTestModalOpen, setIsTestModalOpen] = useState(false);
+const [endpoints, setEndpoints] = useState<EndpointOption[]>([]);
+
+const [isBulkReplayOpen, setIsBulkReplayOpen] = useState(false);
+
+useEffect(() => {
+  if (!activeProject) {
+    setEndpoints([]);
+    return;
+  }
+  fetch(`${apiBase}/v1/projects/${activeProject.id}/endpoints`, {
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+  })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((body) => {
+      if (body?.data) setEndpoints(body.data);
+    })
+    .catch(() => {});
+}, [activeProject, apiBase]);
 
   // Fetch Event Stream
   const fetchEvents = useCallback(
@@ -359,6 +383,25 @@ export default function EventsPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          <Button
+  size="sm"
+  onClick={() => setIsTestModalOpen(true)}
+  disabled={!activeProject}
+  className="h-8 gap-1.5 bg-emerald-500 text-xs font-semibold text-black hover:bg-emerald-400"
+>
+  <Send className="h-3.5 w-3.5" />
+  Send Test Event
+</Button>
+
+<Button
+  variant="outline"
+  onClick={() => setIsBulkReplayOpen(true)}
+  disabled={!activeProject}
+  className="gap-2 border-amber-500/30 bg-amber-500/10 text-xs font-semibold text-amber-400 hover:bg-amber-500/20"
+>
+  <RotateCcw className="h-3.5 w-3.5" />
+  Replay Failed
+</Button>
           <Button
             variant="outline"
             size="sm"
@@ -780,6 +823,24 @@ export default function EventsPage() {
           </div>
         </div>
       )}
+      {activeProject && (
+  <SendTestEventModal
+    open={isTestModalOpen}
+    onOpenChange={setIsTestModalOpen}
+    projectId={activeProject.id}
+    endpoints={endpoints}
+    onSuccess={() => fetchEvents()}
+  />
+)}
+{activeProject && (
+  <BulkReplayModal
+    open={isBulkReplayOpen}
+    onOpenChange={setIsBulkReplayOpen}
+    projectId={activeProject.id}
+    endpoints={endpoints}
+    onSuccess={() => fetchEvents()}
+  />
+)}
     </div>
   );
 }

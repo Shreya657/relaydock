@@ -17,14 +17,19 @@ import {
   Power,
   Activity,
   Filter,
+  Send,
+  RefreshCw,
 } from "lucide-react";
 import { useProject } from "@/context/proj-context";
+import { SendTestEventModal } from "@/app/component/modal/sendTest";
 
 interface EndpointItem {
   id: string;
   name: string;
   url: string;
   secret: string;
+  previousSecret?: string | null;
+  previousSecretExpiresAt?: string | null;
   description?: string | null;
   eventsFilter: string[];
   isDisabled: boolean;
@@ -52,6 +57,42 @@ export default function EndpointsPage() {
   const [eventsFilterInput, setEventsFilterInput] = useState("*");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [testEndpointId, setTestEndpointId] = useState<string | null>(null);
+
+  //roll secret
+  const [rotatingEndpoint, setRotatingEndpoint] = useState<EndpointItem | null>(null);
+const [gracePeriodHours, setGracePeriodHours] = useState<number>(24);
+const [isRotating, setIsRotating] = useState(false);
+
+const handleRotateSecret = async (e: React.FormEvent) => {
+  e.preventDefault();
+  if (!activeProject || !rotatingEndpoint) return;
+
+  setIsRotating(true);
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/projects/${activeProject.id}/endpoints/${rotatingEndpoint.id}/rotate-secret`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ gracePeriodHours }),
+      }
+    );
+
+    if (res.ok) {
+      // Automatically reveal the newly generated secret so the user can copy it
+      setVisibleSecrets((prev) => ({ ...prev, [rotatingEndpoint.id]: true }));
+      setRotatingEndpoint(null);
+      await fetchEndpoints();
+    }
+  } catch (err) {
+    console.error("Failed to rotate secret", err);
+  } finally {
+    setIsRotating(false);
+  }
+};
 
   // Fetch Endpoints
   const fetchEndpoints = useCallback(async () => {
@@ -378,6 +419,17 @@ export default function EndpointsPage() {
                   {/* Actions & Secrets */}
                   <div className="flex items-center gap-2">
                     <Button
+  variant="outline"
+  size="sm"
+  onClick={() => setTestEndpointId(ep.id)}
+  disabled={ep.isDisabled}
+  className="h-8 gap-1.5 border-zinc-800 text-xs text-cyan-400 hover:border-cyan-500/40 hover:bg-cyan-500/10 hover:text-cyan-300"
+  title={ep.isDisabled ? "Enable endpoint to send test event" : "Send test event"}
+>
+  <Send className="h-3.5 w-3.5" />
+  Test
+</Button>
+                    <Button
                       variant="outline"
                       size="sm"
                       onClick={() => handleToggleDisabled(ep)}
@@ -422,41 +474,66 @@ export default function EndpointsPage() {
                 </div>
 
                 {/* Secret Key Bar */}
-                <div className="mt-4 flex items-center justify-between rounded-lg border border-zinc-800/80 bg-zinc-950 px-3 py-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">
-                      Signing Secret:
-                    </span>
-                    <code className="text-xs text-zinc-300 font-mono">
-                      {isSecretVisible ? ep.secret : `${ep.secret.slice(0, 8)}••••••••••••••••`}
-                    </code>
+               {/* Secret Key Bar */}
+                <div className="mt-4 space-y-2 rounded-lg border border-zinc-800/80 bg-zinc-950 px-3 py-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">
+                        Signing Secret:
+                      </span>
+                      <code className="text-xs text-zinc-300 font-mono">
+                        {isSecretVisible ? ep.secret : `${ep.secret.slice(0, 8)}••••••••••••••••`}
+                      </code>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => toggleSecretVisibility(ep.id)}
+                        className="p-1 text-zinc-400 hover:text-zinc-200"
+                        title={isSecretVisible ? "Hide Secret" : "Show Secret"}
+                      >
+                        {isSecretVisible ? (
+                          <EyeOff className="h-3.5 w-3.5" />
+                        ) : (
+                          <Eye className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(ep.secret, ep.id)}
+                        className="p-1 text-zinc-400 hover:text-emerald-400"
+                        title="Copy Secret"
+                      >
+                        {copiedId === ep.id ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setGracePeriodHours(24);
+                          setRotatingEndpoint(ep);
+                        }}
+                        className="ml-1 inline-flex items-center gap-1 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-400 hover:bg-amber-500/20"
+                      >
+                        <RefreshCw className="h-3 w-3" />
+                        Roll Secret
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => toggleSecretVisibility(ep.id)}
-                      className="p-1 text-zinc-400 hover:text-zinc-200"
-                      title={isSecretVisible ? "Hide Secret" : "Show Secret"}
-                    >
-                      {isSecretVisible ? (
-                        <EyeOff className="h-3.5 w-3.5" />
-                      ) : (
-                        <Eye className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => copyToClipboard(ep.secret, ep.id)}
-                      className="p-1 text-zinc-400 hover:text-emerald-400"
-                      title="Copy Secret"
-                    >
-                      {copiedId === ep.id ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-400" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-                  </div>
+
+                  {ep.previousSecret &&
+                    ep.previousSecretExpiresAt &&
+                    new Date(ep.previousSecretExpiresAt) > new Date() && (
+                      <div className="flex items-center justify-between border-t border-zinc-800/70 pt-1.5 text-[10px] text-amber-400/90">
+                        <span>
+                          Dual-signing active: previous secret valid until{" "}
+                          {new Date(ep.previousSecretExpiresAt).toLocaleString()}
+                        </span>
+                      </div>
+                    )}
                 </div>
               </div>
             );
@@ -572,6 +649,75 @@ export default function EndpointsPage() {
           </div>
         </div>
       )}
+
+      {rotatingEndpoint && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
+    <div className="w-full max-w-md rounded-xl border border-zinc-800 bg-zinc-950 p-6 space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-bold text-white">Roll Signing Secret</h2>
+        <button
+          onClick={() => setRotatingEndpoint(null)}
+          className="text-zinc-500 hover:text-zinc-300"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      <p className="text-xs text-zinc-400">
+        Generate a new <code className="text-emerald-400">whsec_</code> secret for{" "}
+        <span className="font-semibold text-white">{rotatingEndpoint.name}</span>. Choose a grace
+        period to keep the old secret valid while you deploy the update.
+      </p>
+
+      <form onSubmit={handleRotateSecret} className="space-y-4">
+        <div>
+          <label className="text-xs text-zinc-400">Grace Period for Old Secret</label>
+          <select
+            value={gracePeriodHours}
+            onChange={(e) => setGracePeriodHours(Number(e.target.value))}
+            className="mt-1 w-full rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-200 focus:border-zinc-700 focus:outline-none"
+          >
+            <option value={0}>Expire immediately (0 hours — emergency revocation)</option>
+            <option value={1}>1 hour</option>
+            <option value={24}>24 hours (Recommended)</option>
+            <option value={168}>7 days</option>
+          </select>
+        </div>
+
+        <div className="flex justify-end gap-3 pt-2">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => setRotatingEndpoint(null)}
+            className="text-xs"
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            disabled={isRotating}
+            className="bg-amber-500 text-black hover:bg-amber-400 text-xs font-semibold"
+          >
+            {isRotating ? "Rolling..." : "Roll Secret"}
+          </Button>
+        </div>
+      </form>
+    </div>
+  </div>
+)}
+
+      {activeProject && (
+  <SendTestEventModal
+    open={!!testEndpointId}
+    onOpenChange={(open) => {
+      if (!open) setTestEndpointId(null);
+    }}
+    projectId={activeProject.id}
+    endpoints={endpoints}
+    defaultEndpointId={testEndpointId || undefined}
+    onSuccess={fetchEndpoints}
+  />
+)}
     </div>
   );
 }

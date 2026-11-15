@@ -20,8 +20,18 @@ export type EndpointModel = runtime.Types.Result.DefaultSelection<Prisma.$Endpoi
 
 export type AggregateEndpoint = {
   _count: EndpointCountAggregateOutputType | null
+  _avg: EndpointAvgAggregateOutputType | null
+  _sum: EndpointSumAggregateOutputType | null
   _min: EndpointMinAggregateOutputType | null
   _max: EndpointMaxAggregateOutputType | null
+}
+
+export type EndpointAvgAggregateOutputType = {
+  consecutiveFailures: number | null
+}
+
+export type EndpointSumAggregateOutputType = {
+  consecutiveFailures: number | null
 }
 
 export type EndpointMinAggregateOutputType = {
@@ -30,7 +40,13 @@ export type EndpointMinAggregateOutputType = {
   url: string | null
   description: string | null
   secret: string | null
+  previousSecret: string | null
+  previousSecretExpiresAt: Date | null
   isDisabled: boolean | null
+  consecutiveFailures: number | null
+  autoDisabledAt: Date | null
+  disabledReason: string | null
+  lastFailedAt: Date | null
   projectId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -42,7 +58,13 @@ export type EndpointMaxAggregateOutputType = {
   url: string | null
   description: string | null
   secret: string | null
+  previousSecret: string | null
+  previousSecretExpiresAt: Date | null
   isDisabled: boolean | null
+  consecutiveFailures: number | null
+  autoDisabledAt: Date | null
+  disabledReason: string | null
+  lastFailedAt: Date | null
   projectId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -54,8 +76,14 @@ export type EndpointCountAggregateOutputType = {
   url: number
   description: number
   secret: number
+  previousSecret: number
+  previousSecretExpiresAt: number
   eventsFilter: number
   isDisabled: number
+  consecutiveFailures: number
+  autoDisabledAt: number
+  disabledReason: number
+  lastFailedAt: number
   projectId: number
   createdAt: number
   updatedAt: number
@@ -63,13 +91,27 @@ export type EndpointCountAggregateOutputType = {
 }
 
 
+export type EndpointAvgAggregateInputType = {
+  consecutiveFailures?: true
+}
+
+export type EndpointSumAggregateInputType = {
+  consecutiveFailures?: true
+}
+
 export type EndpointMinAggregateInputType = {
   id?: true
   name?: true
   url?: true
   description?: true
   secret?: true
+  previousSecret?: true
+  previousSecretExpiresAt?: true
   isDisabled?: true
+  consecutiveFailures?: true
+  autoDisabledAt?: true
+  disabledReason?: true
+  lastFailedAt?: true
   projectId?: true
   createdAt?: true
   updatedAt?: true
@@ -81,7 +123,13 @@ export type EndpointMaxAggregateInputType = {
   url?: true
   description?: true
   secret?: true
+  previousSecret?: true
+  previousSecretExpiresAt?: true
   isDisabled?: true
+  consecutiveFailures?: true
+  autoDisabledAt?: true
+  disabledReason?: true
+  lastFailedAt?: true
   projectId?: true
   createdAt?: true
   updatedAt?: true
@@ -93,8 +141,14 @@ export type EndpointCountAggregateInputType = {
   url?: true
   description?: true
   secret?: true
+  previousSecret?: true
+  previousSecretExpiresAt?: true
   eventsFilter?: true
   isDisabled?: true
+  consecutiveFailures?: true
+  autoDisabledAt?: true
+  disabledReason?: true
+  lastFailedAt?: true
   projectId?: true
   createdAt?: true
   updatedAt?: true
@@ -139,6 +193,18 @@ export type EndpointAggregateArgs<ExtArgs extends runtime.Types.Extensions.Inter
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: EndpointAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: EndpointSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: EndpointMinAggregateInputType
@@ -169,6 +235,8 @@ export type EndpointGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   _count?: EndpointCountAggregateInputType | true
+  _avg?: EndpointAvgAggregateInputType
+  _sum?: EndpointSumAggregateInputType
   _min?: EndpointMinAggregateInputType
   _max?: EndpointMaxAggregateInputType
 }
@@ -179,12 +247,20 @@ export type EndpointGroupByOutputType = {
   url: string
   description: string | null
   secret: string
+  previousSecret: string | null
+  previousSecretExpiresAt: Date | null
   eventsFilter: string[]
   isDisabled: boolean
+  consecutiveFailures: number
+  autoDisabledAt: Date | null
+  disabledReason: string | null
+  lastFailedAt: Date | null
   projectId: string
   createdAt: Date
   updatedAt: Date
   _count: EndpointCountAggregateOutputType | null
+  _avg: EndpointAvgAggregateOutputType | null
+  _sum: EndpointSumAggregateOutputType | null
   _min: EndpointMinAggregateOutputType | null
   _max: EndpointMaxAggregateOutputType | null
 }
@@ -213,8 +289,14 @@ export type EndpointWhereInput = {
   url?: Prisma.StringFilter<"Endpoint"> | string
   description?: Prisma.StringNullableFilter<"Endpoint"> | string | null
   secret?: Prisma.StringFilter<"Endpoint"> | string
+  previousSecret?: Prisma.StringNullableFilter<"Endpoint"> | string | null
+  previousSecretExpiresAt?: Prisma.DateTimeNullableFilter<"Endpoint"> | Date | string | null
   eventsFilter?: Prisma.StringNullableListFilter<"Endpoint">
   isDisabled?: Prisma.BoolFilter<"Endpoint"> | boolean
+  consecutiveFailures?: Prisma.IntFilter<"Endpoint"> | number
+  autoDisabledAt?: Prisma.DateTimeNullableFilter<"Endpoint"> | Date | string | null
+  disabledReason?: Prisma.StringNullableFilter<"Endpoint"> | string | null
+  lastFailedAt?: Prisma.DateTimeNullableFilter<"Endpoint"> | Date | string | null
   projectId?: Prisma.StringFilter<"Endpoint"> | string
   createdAt?: Prisma.DateTimeFilter<"Endpoint"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Endpoint"> | Date | string
@@ -228,8 +310,14 @@ export type EndpointOrderByWithRelationInput = {
   url?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   secret?: Prisma.SortOrder
+  previousSecret?: Prisma.SortOrderInput | Prisma.SortOrder
+  previousSecretExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   eventsFilter?: Prisma.SortOrder
   isDisabled?: Prisma.SortOrder
+  consecutiveFailures?: Prisma.SortOrder
+  autoDisabledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  disabledReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastFailedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   projectId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -246,8 +334,14 @@ export type EndpointWhereUniqueInput = Prisma.AtLeast<{
   url?: Prisma.StringFilter<"Endpoint"> | string
   description?: Prisma.StringNullableFilter<"Endpoint"> | string | null
   secret?: Prisma.StringFilter<"Endpoint"> | string
+  previousSecret?: Prisma.StringNullableFilter<"Endpoint"> | string | null
+  previousSecretExpiresAt?: Prisma.DateTimeNullableFilter<"Endpoint"> | Date | string | null
   eventsFilter?: Prisma.StringNullableListFilter<"Endpoint">
   isDisabled?: Prisma.BoolFilter<"Endpoint"> | boolean
+  consecutiveFailures?: Prisma.IntFilter<"Endpoint"> | number
+  autoDisabledAt?: Prisma.DateTimeNullableFilter<"Endpoint"> | Date | string | null
+  disabledReason?: Prisma.StringNullableFilter<"Endpoint"> | string | null
+  lastFailedAt?: Prisma.DateTimeNullableFilter<"Endpoint"> | Date | string | null
   projectId?: Prisma.StringFilter<"Endpoint"> | string
   createdAt?: Prisma.DateTimeFilter<"Endpoint"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Endpoint"> | Date | string
@@ -261,14 +355,22 @@ export type EndpointOrderByWithAggregationInput = {
   url?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   secret?: Prisma.SortOrder
+  previousSecret?: Prisma.SortOrderInput | Prisma.SortOrder
+  previousSecretExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   eventsFilter?: Prisma.SortOrder
   isDisabled?: Prisma.SortOrder
+  consecutiveFailures?: Prisma.SortOrder
+  autoDisabledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  disabledReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastFailedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   projectId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.EndpointCountOrderByAggregateInput
+  _avg?: Prisma.EndpointAvgOrderByAggregateInput
   _max?: Prisma.EndpointMaxOrderByAggregateInput
   _min?: Prisma.EndpointMinOrderByAggregateInput
+  _sum?: Prisma.EndpointSumOrderByAggregateInput
 }
 
 export type EndpointScalarWhereWithAggregatesInput = {
@@ -280,8 +382,14 @@ export type EndpointScalarWhereWithAggregatesInput = {
   url?: Prisma.StringWithAggregatesFilter<"Endpoint"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Endpoint"> | string | null
   secret?: Prisma.StringWithAggregatesFilter<"Endpoint"> | string
+  previousSecret?: Prisma.StringNullableWithAggregatesFilter<"Endpoint"> | string | null
+  previousSecretExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Endpoint"> | Date | string | null
   eventsFilter?: Prisma.StringNullableListFilter<"Endpoint">
   isDisabled?: Prisma.BoolWithAggregatesFilter<"Endpoint"> | boolean
+  consecutiveFailures?: Prisma.IntWithAggregatesFilter<"Endpoint"> | number
+  autoDisabledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Endpoint"> | Date | string | null
+  disabledReason?: Prisma.StringNullableWithAggregatesFilter<"Endpoint"> | string | null
+  lastFailedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Endpoint"> | Date | string | null
   projectId?: Prisma.StringWithAggregatesFilter<"Endpoint"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Endpoint"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Endpoint"> | Date | string
@@ -293,8 +401,14 @@ export type EndpointCreateInput = {
   url: string
   description?: string | null
   secret: string
+  previousSecret?: string | null
+  previousSecretExpiresAt?: Date | string | null
   eventsFilter?: Prisma.EndpointCreateeventsFilterInput | string[]
   isDisabled?: boolean
+  consecutiveFailures?: number
+  autoDisabledAt?: Date | string | null
+  disabledReason?: string | null
+  lastFailedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   project: Prisma.ProjectCreateNestedOneWithoutEndpointsInput
@@ -307,8 +421,14 @@ export type EndpointUncheckedCreateInput = {
   url: string
   description?: string | null
   secret: string
+  previousSecret?: string | null
+  previousSecretExpiresAt?: Date | string | null
   eventsFilter?: Prisma.EndpointCreateeventsFilterInput | string[]
   isDisabled?: boolean
+  consecutiveFailures?: number
+  autoDisabledAt?: Date | string | null
+  disabledReason?: string | null
+  lastFailedAt?: Date | string | null
   projectId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -321,8 +441,14 @@ export type EndpointUpdateInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   secret?: Prisma.StringFieldUpdateOperationsInput | string
+  previousSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousSecretExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   eventsFilter?: Prisma.EndpointUpdateeventsFilterInput | string[]
   isDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consecutiveFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  autoDisabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastFailedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneRequiredWithoutEndpointsNestedInput
@@ -335,8 +461,14 @@ export type EndpointUncheckedUpdateInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   secret?: Prisma.StringFieldUpdateOperationsInput | string
+  previousSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousSecretExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   eventsFilter?: Prisma.EndpointUpdateeventsFilterInput | string[]
   isDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consecutiveFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  autoDisabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastFailedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -349,8 +481,14 @@ export type EndpointCreateManyInput = {
   url: string
   description?: string | null
   secret: string
+  previousSecret?: string | null
+  previousSecretExpiresAt?: Date | string | null
   eventsFilter?: Prisma.EndpointCreateeventsFilterInput | string[]
   isDisabled?: boolean
+  consecutiveFailures?: number
+  autoDisabledAt?: Date | string | null
+  disabledReason?: string | null
+  lastFailedAt?: Date | string | null
   projectId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -362,8 +500,14 @@ export type EndpointUpdateManyMutationInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   secret?: Prisma.StringFieldUpdateOperationsInput | string
+  previousSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousSecretExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   eventsFilter?: Prisma.EndpointUpdateeventsFilterInput | string[]
   isDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consecutiveFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  autoDisabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastFailedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -374,8 +518,14 @@ export type EndpointUncheckedUpdateManyInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   secret?: Prisma.StringFieldUpdateOperationsInput | string
+  previousSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousSecretExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   eventsFilter?: Prisma.EndpointUpdateeventsFilterInput | string[]
   isDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consecutiveFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  autoDisabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastFailedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -405,11 +555,21 @@ export type EndpointCountOrderByAggregateInput = {
   url?: Prisma.SortOrder
   description?: Prisma.SortOrder
   secret?: Prisma.SortOrder
+  previousSecret?: Prisma.SortOrder
+  previousSecretExpiresAt?: Prisma.SortOrder
   eventsFilter?: Prisma.SortOrder
   isDisabled?: Prisma.SortOrder
+  consecutiveFailures?: Prisma.SortOrder
+  autoDisabledAt?: Prisma.SortOrder
+  disabledReason?: Prisma.SortOrder
+  lastFailedAt?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type EndpointAvgOrderByAggregateInput = {
+  consecutiveFailures?: Prisma.SortOrder
 }
 
 export type EndpointMaxOrderByAggregateInput = {
@@ -418,7 +578,13 @@ export type EndpointMaxOrderByAggregateInput = {
   url?: Prisma.SortOrder
   description?: Prisma.SortOrder
   secret?: Prisma.SortOrder
+  previousSecret?: Prisma.SortOrder
+  previousSecretExpiresAt?: Prisma.SortOrder
   isDisabled?: Prisma.SortOrder
+  consecutiveFailures?: Prisma.SortOrder
+  autoDisabledAt?: Prisma.SortOrder
+  disabledReason?: Prisma.SortOrder
+  lastFailedAt?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -430,10 +596,20 @@ export type EndpointMinOrderByAggregateInput = {
   url?: Prisma.SortOrder
   description?: Prisma.SortOrder
   secret?: Prisma.SortOrder
+  previousSecret?: Prisma.SortOrder
+  previousSecretExpiresAt?: Prisma.SortOrder
   isDisabled?: Prisma.SortOrder
+  consecutiveFailures?: Prisma.SortOrder
+  autoDisabledAt?: Prisma.SortOrder
+  disabledReason?: Prisma.SortOrder
+  lastFailedAt?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type EndpointSumOrderByAggregateInput = {
+  consecutiveFailures?: Prisma.SortOrder
 }
 
 export type EndpointScalarRelationFilter = {
@@ -492,6 +668,14 @@ export type EndpointUpdateeventsFilterInput = {
   push?: string | string[]
 }
 
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type EndpointCreateNestedOneWithoutDeliveriesInput = {
   create?: Prisma.XOR<Prisma.EndpointCreateWithoutDeliveriesInput, Prisma.EndpointUncheckedCreateWithoutDeliveriesInput>
   connectOrCreate?: Prisma.EndpointCreateOrConnectWithoutDeliveriesInput
@@ -512,8 +696,14 @@ export type EndpointCreateWithoutProjectInput = {
   url: string
   description?: string | null
   secret: string
+  previousSecret?: string | null
+  previousSecretExpiresAt?: Date | string | null
   eventsFilter?: Prisma.EndpointCreateeventsFilterInput | string[]
   isDisabled?: boolean
+  consecutiveFailures?: number
+  autoDisabledAt?: Date | string | null
+  disabledReason?: string | null
+  lastFailedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deliveries?: Prisma.DeliveryCreateNestedManyWithoutEndpointInput
@@ -525,8 +715,14 @@ export type EndpointUncheckedCreateWithoutProjectInput = {
   url: string
   description?: string | null
   secret: string
+  previousSecret?: string | null
+  previousSecretExpiresAt?: Date | string | null
   eventsFilter?: Prisma.EndpointCreateeventsFilterInput | string[]
   isDisabled?: boolean
+  consecutiveFailures?: number
+  autoDisabledAt?: Date | string | null
+  disabledReason?: string | null
+  lastFailedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deliveries?: Prisma.DeliveryUncheckedCreateNestedManyWithoutEndpointInput
@@ -567,8 +763,14 @@ export type EndpointScalarWhereInput = {
   url?: Prisma.StringFilter<"Endpoint"> | string
   description?: Prisma.StringNullableFilter<"Endpoint"> | string | null
   secret?: Prisma.StringFilter<"Endpoint"> | string
+  previousSecret?: Prisma.StringNullableFilter<"Endpoint"> | string | null
+  previousSecretExpiresAt?: Prisma.DateTimeNullableFilter<"Endpoint"> | Date | string | null
   eventsFilter?: Prisma.StringNullableListFilter<"Endpoint">
   isDisabled?: Prisma.BoolFilter<"Endpoint"> | boolean
+  consecutiveFailures?: Prisma.IntFilter<"Endpoint"> | number
+  autoDisabledAt?: Prisma.DateTimeNullableFilter<"Endpoint"> | Date | string | null
+  disabledReason?: Prisma.StringNullableFilter<"Endpoint"> | string | null
+  lastFailedAt?: Prisma.DateTimeNullableFilter<"Endpoint"> | Date | string | null
   projectId?: Prisma.StringFilter<"Endpoint"> | string
   createdAt?: Prisma.DateTimeFilter<"Endpoint"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Endpoint"> | Date | string
@@ -580,8 +782,14 @@ export type EndpointCreateWithoutDeliveriesInput = {
   url: string
   description?: string | null
   secret: string
+  previousSecret?: string | null
+  previousSecretExpiresAt?: Date | string | null
   eventsFilter?: Prisma.EndpointCreateeventsFilterInput | string[]
   isDisabled?: boolean
+  consecutiveFailures?: number
+  autoDisabledAt?: Date | string | null
+  disabledReason?: string | null
+  lastFailedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   project: Prisma.ProjectCreateNestedOneWithoutEndpointsInput
@@ -593,8 +801,14 @@ export type EndpointUncheckedCreateWithoutDeliveriesInput = {
   url: string
   description?: string | null
   secret: string
+  previousSecret?: string | null
+  previousSecretExpiresAt?: Date | string | null
   eventsFilter?: Prisma.EndpointCreateeventsFilterInput | string[]
   isDisabled?: boolean
+  consecutiveFailures?: number
+  autoDisabledAt?: Date | string | null
+  disabledReason?: string | null
+  lastFailedAt?: Date | string | null
   projectId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -622,8 +836,14 @@ export type EndpointUpdateWithoutDeliveriesInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   secret?: Prisma.StringFieldUpdateOperationsInput | string
+  previousSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousSecretExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   eventsFilter?: Prisma.EndpointUpdateeventsFilterInput | string[]
   isDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consecutiveFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  autoDisabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastFailedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneRequiredWithoutEndpointsNestedInput
@@ -635,8 +855,14 @@ export type EndpointUncheckedUpdateWithoutDeliveriesInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   secret?: Prisma.StringFieldUpdateOperationsInput | string
+  previousSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousSecretExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   eventsFilter?: Prisma.EndpointUpdateeventsFilterInput | string[]
   isDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consecutiveFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  autoDisabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastFailedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -648,8 +874,14 @@ export type EndpointCreateManyProjectInput = {
   url: string
   description?: string | null
   secret: string
+  previousSecret?: string | null
+  previousSecretExpiresAt?: Date | string | null
   eventsFilter?: Prisma.EndpointCreateeventsFilterInput | string[]
   isDisabled?: boolean
+  consecutiveFailures?: number
+  autoDisabledAt?: Date | string | null
+  disabledReason?: string | null
+  lastFailedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -660,8 +892,14 @@ export type EndpointUpdateWithoutProjectInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   secret?: Prisma.StringFieldUpdateOperationsInput | string
+  previousSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousSecretExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   eventsFilter?: Prisma.EndpointUpdateeventsFilterInput | string[]
   isDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consecutiveFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  autoDisabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastFailedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deliveries?: Prisma.DeliveryUpdateManyWithoutEndpointNestedInput
@@ -673,8 +911,14 @@ export type EndpointUncheckedUpdateWithoutProjectInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   secret?: Prisma.StringFieldUpdateOperationsInput | string
+  previousSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousSecretExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   eventsFilter?: Prisma.EndpointUpdateeventsFilterInput | string[]
   isDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consecutiveFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  autoDisabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastFailedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deliveries?: Prisma.DeliveryUncheckedUpdateManyWithoutEndpointNestedInput
@@ -686,8 +930,14 @@ export type EndpointUncheckedUpdateManyWithoutProjectInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   secret?: Prisma.StringFieldUpdateOperationsInput | string
+  previousSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousSecretExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   eventsFilter?: Prisma.EndpointUpdateeventsFilterInput | string[]
   isDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consecutiveFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  autoDisabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastFailedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -729,8 +979,14 @@ export type EndpointSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   url?: boolean
   description?: boolean
   secret?: boolean
+  previousSecret?: boolean
+  previousSecretExpiresAt?: boolean
   eventsFilter?: boolean
   isDisabled?: boolean
+  consecutiveFailures?: boolean
+  autoDisabledAt?: boolean
+  disabledReason?: boolean
+  lastFailedAt?: boolean
   projectId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -745,8 +1001,14 @@ export type EndpointSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   url?: boolean
   description?: boolean
   secret?: boolean
+  previousSecret?: boolean
+  previousSecretExpiresAt?: boolean
   eventsFilter?: boolean
   isDisabled?: boolean
+  consecutiveFailures?: boolean
+  autoDisabledAt?: boolean
+  disabledReason?: boolean
+  lastFailedAt?: boolean
   projectId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -759,8 +1021,14 @@ export type EndpointSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   url?: boolean
   description?: boolean
   secret?: boolean
+  previousSecret?: boolean
+  previousSecretExpiresAt?: boolean
   eventsFilter?: boolean
   isDisabled?: boolean
+  consecutiveFailures?: boolean
+  autoDisabledAt?: boolean
+  disabledReason?: boolean
+  lastFailedAt?: boolean
   projectId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -773,14 +1041,20 @@ export type EndpointSelectScalar = {
   url?: boolean
   description?: boolean
   secret?: boolean
+  previousSecret?: boolean
+  previousSecretExpiresAt?: boolean
   eventsFilter?: boolean
   isDisabled?: boolean
+  consecutiveFailures?: boolean
+  autoDisabledAt?: boolean
+  disabledReason?: boolean
+  lastFailedAt?: boolean
   projectId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EndpointOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "url" | "description" | "secret" | "eventsFilter" | "isDisabled" | "projectId" | "createdAt" | "updatedAt", ExtArgs["result"]["endpoint"]>
+export type EndpointOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "url" | "description" | "secret" | "previousSecret" | "previousSecretExpiresAt" | "eventsFilter" | "isDisabled" | "consecutiveFailures" | "autoDisabledAt" | "disabledReason" | "lastFailedAt" | "projectId" | "createdAt" | "updatedAt", ExtArgs["result"]["endpoint"]>
 export type EndpointInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   deliveries?: boolean | Prisma.Endpoint$deliveriesArgs<ExtArgs>
@@ -805,8 +1079,14 @@ export type $EndpointPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     url: string
     description: string | null
     secret: string
+    previousSecret: string | null
+    previousSecretExpiresAt: Date | null
     eventsFilter: string[]
     isDisabled: boolean
+    consecutiveFailures: number
+    autoDisabledAt: Date | null
+    disabledReason: string | null
+    lastFailedAt: Date | null
     projectId: string
     createdAt: Date
     updatedAt: Date
@@ -1240,8 +1520,14 @@ export interface EndpointFieldRefs {
   readonly url: Prisma.FieldRef<"Endpoint", 'String'>
   readonly description: Prisma.FieldRef<"Endpoint", 'String'>
   readonly secret: Prisma.FieldRef<"Endpoint", 'String'>
+  readonly previousSecret: Prisma.FieldRef<"Endpoint", 'String'>
+  readonly previousSecretExpiresAt: Prisma.FieldRef<"Endpoint", 'DateTime'>
   readonly eventsFilter: Prisma.FieldRef<"Endpoint", 'String[]'>
   readonly isDisabled: Prisma.FieldRef<"Endpoint", 'Boolean'>
+  readonly consecutiveFailures: Prisma.FieldRef<"Endpoint", 'Int'>
+  readonly autoDisabledAt: Prisma.FieldRef<"Endpoint", 'DateTime'>
+  readonly disabledReason: Prisma.FieldRef<"Endpoint", 'String'>
+  readonly lastFailedAt: Prisma.FieldRef<"Endpoint", 'DateTime'>
   readonly projectId: Prisma.FieldRef<"Endpoint", 'String'>
   readonly createdAt: Prisma.FieldRef<"Endpoint", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Endpoint", 'DateTime'>

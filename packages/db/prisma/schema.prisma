@@ -122,9 +122,15 @@ model Endpoint {
   name        String
   url         String
   description String?
-  secret      String     
+  secret      String   
+  previousSecret          String?
+  previousSecretExpiresAt DateTime?  
   eventsFilter String[]  @default(["*"]) 
   isDisabled  Boolean    @default(false)
+  consecutiveFailures   Int       @default(0)
+  autoDisabledAt        DateTime?
+  disabledReason        String?
+  lastFailedAt          DateTime?
   projectId   String
   project     Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
   createdAt   DateTime   @default(now())
@@ -138,7 +144,8 @@ model Endpoint {
 model Event {
   id         String     @id @default(cuid())
   eventType  String     
-  payload    Json       
+  payload    Json   
+  idempotencyKey String?    
   projectId  String
   project    Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
   createdAt  DateTime   @default(now())
@@ -147,6 +154,7 @@ model Event {
   @@index([projectId])
   @@index([eventType])
   @@map("event")
+  @@unique([projectId, idempotencyKey])
 }
 
 model Delivery {

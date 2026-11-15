@@ -9,6 +9,8 @@ export interface ClaimedJob {
   payload: Record<string, any>;
   targetUrl: string;
   secret: string;
+  previousSecret?: string | null ;
+  previousSecretExpiresAt?: Date | null;
   attemptsCount: number;
   maxAttempts: number;
 }
@@ -32,12 +34,16 @@ export async function claimDueDeliveries(batchSize = 10): Promise<ClaimedJob[]> 
     >`
       SELECT d.id, d."eventId", d."endpointId", d."attemptsCount", d."maxAttempts"
       FROM "delivery" d
-      WHERE (d.status IN ('PENDING', 'RETRYING') AND d."nextAttemptAt" <= ${now}::timestamp)
-        OR
-        (d.status = 'PROCESSING' AND d."updatedAt"<= ${staleBefore}::timestamp)
+      INNER JOIN "endpoint" e ON e.id = d."endpointId"
+      WHERE e."isDisabled" = false
+        AND (
+          (d.status IN ('PENDING', 'RETRYING') AND d."nextAttemptAt" <= ${now}::timestamp)
+          OR
+          (d.status = 'PROCESSING' AND d."updatedAt" <= ${staleBefore}::timestamp)
+        )
       ORDER BY d."nextAttemptAt" ASC
       LIMIT ${batchSize}
-      FOR UPDATE SKIP LOCKED;
+      FOR UPDATE OF d SKIP LOCKED;
     `;
 
     if (dueDeliveries.length === 0) {
@@ -69,6 +75,8 @@ export async function claimDueDeliveries(batchSize = 10): Promise<ClaimedJob[]> 
           select: {
             url: true,
             secret: true,
+            previousSecret: true,
+            previousSecretExpiresAt: true,
             isDisabled: true,
           },
         },
@@ -86,6 +94,8 @@ export async function claimDueDeliveries(batchSize = 10): Promise<ClaimedJob[]> 
         payload: j.event.payload as Record<string, any>,
         targetUrl: j.endpoint.url,
         secret: j.endpoint.secret,
+        previousSecret: j.endpoint.previousSecret,
+        previousSecretExpiresAt: j.endpoint.previousSecretExpiresAt,
         attemptsCount: j.attemptsCount,
         maxAttempts: j.maxAttempts,
       }));

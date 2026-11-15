@@ -14,11 +14,16 @@ export interface SendEventResponse {
   success: boolean;
   eventId: string;
   deliveriesCount: number;
+  idempotentReplay?: boolean;
 }
 
 export interface VerifySignatureOptions {
-  payload: string | Record<string, any>;
-  signatureHeader: string;
+  payload: string | Buffer | Record<string, any>;
+  signatureHeader: string | undefined | null;
   secret: string;
-  toleranceSeconds?: number; // Maximum allowed age of request to prevent replay attacks (default 300s)
+  toleranceSeconds?: number; // Default: 300s (5 minutes)
+}
+
+export interface VerifyOptions {
+  toleranceSeconds?: number;
 }

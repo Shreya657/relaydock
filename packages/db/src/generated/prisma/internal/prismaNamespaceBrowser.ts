@@ -169,8 +169,14 @@ export const EndpointScalarFieldEnum = {
   url: 'url',
   description: 'description',
   secret: 'secret',
+  previousSecret: 'previousSecret',
+  previousSecretExpiresAt: 'previousSecretExpiresAt',
   eventsFilter: 'eventsFilter',
   isDisabled: 'isDisabled',
+  consecutiveFailures: 'consecutiveFailures',
+  autoDisabledAt: 'autoDisabledAt',
+  disabledReason: 'disabledReason',
+  lastFailedAt: 'lastFailedAt',
   projectId: 'projectId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -183,6 +189,7 @@ export const EventScalarFieldEnum = {
   id: 'id',
   eventType: 'eventType',
   payload: 'payload',
+  idempotencyKey: 'idempotencyKey',
   projectId: 'projectId',
   createdAt: 'createdAt'
 } as const

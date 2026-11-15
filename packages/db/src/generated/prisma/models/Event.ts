@@ -27,6 +27,7 @@ export type AggregateEvent = {
 export type EventMinAggregateOutputType = {
   id: string | null
   eventType: string | null
+  idempotencyKey: string | null
   projectId: string | null
   createdAt: Date | null
 }
@@ -34,6 +35,7 @@ export type EventMinAggregateOutputType = {
 export type EventMaxAggregateOutputType = {
   id: string | null
   eventType: string | null
+  idempotencyKey: string | null
   projectId: string | null
   createdAt: Date | null
 }
@@ -42,6 +44,7 @@ export type EventCountAggregateOutputType = {
   id: number
   eventType: number
   payload: number
+  idempotencyKey: number
   projectId: number
   createdAt: number
   _all: number
@@ -51,6 +54,7 @@ export type EventCountAggregateOutputType = {
 export type EventMinAggregateInputType = {
   id?: true
   eventType?: true
+  idempotencyKey?: true
   projectId?: true
   createdAt?: true
 }
@@ -58,6 +62,7 @@ export type EventMinAggregateInputType = {
 export type EventMaxAggregateInputType = {
   id?: true
   eventType?: true
+  idempotencyKey?: true
   projectId?: true
   createdAt?: true
 }
@@ -66,6 +71,7 @@ export type EventCountAggregateInputType = {
   id?: true
   eventType?: true
   payload?: true
+  idempotencyKey?: true
   projectId?: true
   createdAt?: true
   _all?: true
@@ -147,6 +153,7 @@ export type EventGroupByOutputType = {
   id: string
   eventType: string
   payload: runtime.JsonValue
+  idempotencyKey: string | null
   projectId: string
   createdAt: Date
   _count: EventCountAggregateOutputType | null
@@ -176,6 +183,7 @@ export type EventWhereInput = {
   id?: Prisma.StringFilter<"Event"> | string
   eventType?: Prisma.StringFilter<"Event"> | string
   payload?: Prisma.JsonFilter<"Event">
+  idempotencyKey?: Prisma.StringNullableFilter<"Event"> | string | null
   projectId?: Prisma.StringFilter<"Event"> | string
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
@@ -186,6 +194,7 @@ export type EventOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   eventType?: Prisma.SortOrder
   payload?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
   projectId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   project?: Prisma.ProjectOrderByWithRelationInput
@@ -194,21 +203,24 @@ export type EventOrderByWithRelationInput = {
 
 export type EventWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  projectId_idempotencyKey?: Prisma.EventProjectIdIdempotencyKeyCompoundUniqueInput
   AND?: Prisma.EventWhereInput | Prisma.EventWhereInput[]
   OR?: Prisma.EventWhereInput[]
   NOT?: Prisma.EventWhereInput | Prisma.EventWhereInput[]
   eventType?: Prisma.StringFilter<"Event"> | string
   payload?: Prisma.JsonFilter<"Event">
+  idempotencyKey?: Prisma.StringNullableFilter<"Event"> | string | null
   projectId?: Prisma.StringFilter<"Event"> | string
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   deliveries?: Prisma.DeliveryListRelationFilter
-}, "id">
+}, "id" | "projectId_idempotencyKey">
 
 export type EventOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   eventType?: Prisma.SortOrder
   payload?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
   projectId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.EventCountOrderByAggregateInput
@@ -223,6 +235,7 @@ export type EventScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Event"> | string
   eventType?: Prisma.StringWithAggregatesFilter<"Event"> | string
   payload?: Prisma.JsonWithAggregatesFilter<"Event">
+  idempotencyKey?: Prisma.StringNullableWithAggregatesFilter<"Event"> | string | null
   projectId?: Prisma.StringWithAggregatesFilter<"Event"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Event"> | Date | string
 }
@@ -231,6 +244,7 @@ export type EventCreateInput = {
   id?: string
   eventType: string
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  idempotencyKey?: string | null
   createdAt?: Date | string
   project: Prisma.ProjectCreateNestedOneWithoutEventsInput
   deliveries?: Prisma.DeliveryCreateNestedManyWithoutEventInput
@@ -240,6 +254,7 @@ export type EventUncheckedCreateInput = {
   id?: string
   eventType: string
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  idempotencyKey?: string | null
   projectId: string
   createdAt?: Date | string
   deliveries?: Prisma.DeliveryUncheckedCreateNestedManyWithoutEventInput
@@ -249,6 +264,7 @@ export type EventUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventType?: Prisma.StringFieldUpdateOperationsInput | string
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneRequiredWithoutEventsNestedInput
   deliveries?: Prisma.DeliveryUpdateManyWithoutEventNestedInput
@@ -258,6 +274,7 @@ export type EventUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventType?: Prisma.StringFieldUpdateOperationsInput | string
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deliveries?: Prisma.DeliveryUncheckedUpdateManyWithoutEventNestedInput
@@ -267,6 +284,7 @@ export type EventCreateManyInput = {
   id?: string
   eventType: string
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  idempotencyKey?: string | null
   projectId: string
   createdAt?: Date | string
 }
@@ -275,6 +293,7 @@ export type EventUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventType?: Prisma.StringFieldUpdateOperationsInput | string
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -282,6 +301,7 @@ export type EventUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventType?: Prisma.StringFieldUpdateOperationsInput | string
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -296,10 +316,16 @@ export type EventOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type EventProjectIdIdempotencyKeyCompoundUniqueInput = {
+  projectId: string
+  idempotencyKey: string
+}
+
 export type EventCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   eventType?: Prisma.SortOrder
   payload?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -307,6 +333,7 @@ export type EventCountOrderByAggregateInput = {
 export type EventMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   eventType?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -314,6 +341,7 @@ export type EventMaxOrderByAggregateInput = {
 export type EventMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   eventType?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -383,6 +411,7 @@ export type EventCreateWithoutProjectInput = {
   id?: string
   eventType: string
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  idempotencyKey?: string | null
   createdAt?: Date | string
   deliveries?: Prisma.DeliveryCreateNestedManyWithoutEventInput
 }
@@ -391,6 +420,7 @@ export type EventUncheckedCreateWithoutProjectInput = {
   id?: string
   eventType: string
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  idempotencyKey?: string | null
   createdAt?: Date | string
   deliveries?: Prisma.DeliveryUncheckedCreateNestedManyWithoutEventInput
 }
@@ -428,6 +458,7 @@ export type EventScalarWhereInput = {
   id?: Prisma.StringFilter<"Event"> | string
   eventType?: Prisma.StringFilter<"Event"> | string
   payload?: Prisma.JsonFilter<"Event">
+  idempotencyKey?: Prisma.StringNullableFilter<"Event"> | string | null
   projectId?: Prisma.StringFilter<"Event"> | string
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
 }
@@ -436,6 +467,7 @@ export type EventCreateWithoutDeliveriesInput = {
   id?: string
   eventType: string
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  idempotencyKey?: string | null
   createdAt?: Date | string
   project: Prisma.ProjectCreateNestedOneWithoutEventsInput
 }
@@ -444,6 +476,7 @@ export type EventUncheckedCreateWithoutDeliveriesInput = {
   id?: string
   eventType: string
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  idempotencyKey?: string | null
   projectId: string
   createdAt?: Date | string
 }
@@ -468,6 +501,7 @@ export type EventUpdateWithoutDeliveriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventType?: Prisma.StringFieldUpdateOperationsInput | string
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneRequiredWithoutEventsNestedInput
 }
@@ -476,6 +510,7 @@ export type EventUncheckedUpdateWithoutDeliveriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventType?: Prisma.StringFieldUpdateOperationsInput | string
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -484,6 +519,7 @@ export type EventCreateManyProjectInput = {
   id?: string
   eventType: string
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  idempotencyKey?: string | null
   createdAt?: Date | string
 }
 
@@ -491,6 +527,7 @@ export type EventUpdateWithoutProjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventType?: Prisma.StringFieldUpdateOperationsInput | string
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deliveries?: Prisma.DeliveryUpdateManyWithoutEventNestedInput
 }
@@ -499,6 +536,7 @@ export type EventUncheckedUpdateWithoutProjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventType?: Prisma.StringFieldUpdateOperationsInput | string
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deliveries?: Prisma.DeliveryUncheckedUpdateManyWithoutEventNestedInput
 }
@@ -507,6 +545,7 @@ export type EventUncheckedUpdateManyWithoutProjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventType?: Prisma.StringFieldUpdateOperationsInput | string
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -545,6 +584,7 @@ export type EventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   id?: boolean
   eventType?: boolean
   payload?: boolean
+  idempotencyKey?: boolean
   projectId?: boolean
   createdAt?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
@@ -556,6 +596,7 @@ export type EventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   id?: boolean
   eventType?: boolean
   payload?: boolean
+  idempotencyKey?: boolean
   projectId?: boolean
   createdAt?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
@@ -565,6 +606,7 @@ export type EventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   id?: boolean
   eventType?: boolean
   payload?: boolean
+  idempotencyKey?: boolean
   projectId?: boolean
   createdAt?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
@@ -574,11 +616,12 @@ export type EventSelectScalar = {
   id?: boolean
   eventType?: boolean
   payload?: boolean
+  idempotencyKey?: boolean
   projectId?: boolean
   createdAt?: boolean
 }
 
-export type EventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventType" | "payload" | "projectId" | "createdAt", ExtArgs["result"]["event"]>
+export type EventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventType" | "payload" | "idempotencyKey" | "projectId" | "createdAt", ExtArgs["result"]["event"]>
 export type EventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   deliveries?: boolean | Prisma.Event$deliveriesArgs<ExtArgs>
@@ -601,6 +644,7 @@ export type $EventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     id: string
     eventType: string
     payload: runtime.JsonValue
+    idempotencyKey: string | null
     projectId: string
     createdAt: Date
   }, ExtArgs["result"]["event"]>
@@ -1031,6 +1075,7 @@ export interface EventFieldRefs {
   readonly id: Prisma.FieldRef<"Event", 'String'>
   readonly eventType: Prisma.FieldRef<"Event", 'String'>
   readonly payload: Prisma.FieldRef<"Event", 'Json'>
+  readonly idempotencyKey: Prisma.FieldRef<"Event", 'String'>
   readonly projectId: Prisma.FieldRef<"Event", 'String'>
   readonly createdAt: Prisma.FieldRef<"Event", 'DateTime'>
 }

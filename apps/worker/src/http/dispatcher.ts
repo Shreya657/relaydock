@@ -4,6 +4,8 @@ export interface DispatchOptions {
   url: string;
   payload: Record<string, any>;
   secret: string;
+  previousSecret?: string | null;
+  previousSecretExpiresAt?: Date | null;
   eventId: string;
   deliveryId: string;
   timeoutMs?: number;
@@ -17,6 +19,41 @@ export interface DispatchResult {
   error: string | null;
 }
 
+
+export function buildSignatureHeader(
+  timestamp: number,
+  rawBody: string,
+  endpoint: {
+    secret: string;
+    previousSecret?: string | null | undefined;
+    previousSecretExpiresAt?: Date | null | undefined;
+  }
+): string {
+  const signedPayload = `${timestamp}.${rawBody}`;
+
+  const primarySig = crypto
+    .createHmac("sha256", endpoint.secret)
+    .update(signedPayload)
+    .digest("hex");
+
+  const signatures = [`v1=${primarySig}`];
+
+  const hasValidGraceSecret =
+    endpoint.previousSecret &&
+    endpoint.previousSecretExpiresAt &&
+    new Date(endpoint.previousSecretExpiresAt) > new Date();
+
+  if (hasValidGraceSecret) {
+    const previousSig = crypto
+      .createHmac("sha256", endpoint.previousSecret!)
+      .update(signedPayload)
+      .digest("hex");
+    signatures.push(`v1=${previousSig}`);
+  }
+
+  return `t=${timestamp},${signatures.join(",")}`;
+}
+
 export function generateHmacSignature(
   payloadString: string,
   secret: string,
@@ -28,12 +65,15 @@ export function generateHmacSignature(
 }
 
 export async function dispatchWebhook(options: DispatchOptions): Promise<DispatchResult> {
-  const { url, payload, secret, eventId, deliveryId, timeoutMs = 10000 } = options;
+  const { url, payload, secret,previousSecret, previousSecretExpiresAt, eventId, deliveryId, timeoutMs = 10000 } = options;
 
   const payloadString = JSON.stringify(payload);
   const timestamp = Math.floor(Date.now() / 1000);
-  const signature = generateHmacSignature(payloadString, secret, timestamp);
-
+const signature = buildSignatureHeader(timestamp, payloadString, {
+    secret,
+    previousSecret,
+    previousSecretExpiresAt,
+  });
   const reqHeaders: Record<string, string> = {
     "Content-Type": "application/json",
     "User-Agent": "RelayDock-Worker/1.0",

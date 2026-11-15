@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { prisma } from "@relaydock/db";
+import { Prisma, prisma } from "@relaydock/db";
 import { authenticateApiKey } from "../middleware/ApiAuthenticate.js";
 import { ingestEventSchema } from "../schemas/event.schema.js";
 import { isEventSubscribed } from "../utils/eventMatcher.js";
@@ -9,11 +9,67 @@ import { authenticate } from "../middleware/authenticate.js";
 
 export async function eventRoutes(fastify: FastifyInstance) {
 
-  fastify.post("/v1/events", { preHandler: authenticateApiKey }, async (request, reply) => {
+
+fastify.post(
+  "/v1/events",
+  { preHandler: authenticateApiKey },
+  async (request, reply) => {
     const project = request.project!;
     const body = ingestEventSchema.parse(request.body);
 
-    // fetch active endpoints for this project
+    // Extract & validate optional Idempotency Key header
+    const rawIdempotencyKey =
+  request.headers["idempotency-key"] ?? request.headers["x-idempotency-key"];
+    let idempotencyKey: string | null = null;
+
+    if (rawIdempotencyKey !== undefined) {
+      if (typeof rawIdempotencyKey !== "string" || !rawIdempotencyKey.trim()) {
+        return reply.status(400).send({
+          error: "Bad Request",
+          message: "Idempotency-Key header must be a non-empty string",
+        });
+      }
+
+      idempotencyKey = rawIdempotencyKey.trim();
+
+      if (idempotencyKey.length > 255) {
+        return reply.status(400).send({
+          error: "Bad Request",
+          message: "Idempotency-Key must be 255 characters or fewer",
+        });
+      }
+    }
+
+    // return existing event if this Idempotency-Key was already processed
+    if (idempotencyKey) {
+      const existingEvent = await prisma.event.findUnique({
+        where: {
+          projectId_idempotencyKey: {
+            projectId: project.id,
+            idempotencyKey,
+          },
+        },
+        include: {
+          _count: { select: { deliveries: true } },
+        },
+      });
+
+      if (existingEvent) {
+        return reply.status(200).send({
+          success: true,
+          idempotentReplay: true,
+          message: "Event already accepted (idempotency key matched)",
+          data: {
+            eventId: existingEvent.id,
+            eventType: existingEvent.eventType,
+            matchedEndpointsCount: existingEvent._count.deliveries,
+            createdAt: existingEvent.createdAt,
+          },
+        });
+      }
+    }
+
+    //  Fetch active endpoints for this project
     const activeEndpoints = await prisma.endpoint.findMany({
       where: {
         projectId: project.id,
@@ -21,48 +77,88 @@ export async function eventRoutes(fastify: FastifyInstance) {
       },
     });
 
-    // filter endpoints subscribed to this event type
+    // Filter endpoints subscribed to this event type
     const matchingEndpoints = activeEndpoints.filter((endpoint) =>
       isEventSubscribed(endpoint.eventsFilter, body.eventType)
     );
 
-    // atomically persist Event & create Delivery records in DB
-    const result = await prisma.$transaction(async (tx) => {
-      const event = await tx.event.create({
-        data: {
-          eventType: body.eventType,
-          payload: body.payload,
-          projectId: project.id,
-        },
+    // Atomically persist Event & create Delivery records in DB
+    try {
+      const result = await prisma.$transaction(async (tx) => {
+        const event = await tx.event.create({
+          data: {
+            eventType: body.eventType,
+            payload: body.payload,
+            projectId: project.id,
+            idempotencyKey,
+          },
+        });
+
+        // Create PENDING delivery jobs for each matching endpoint
+        if (matchingEndpoints.length > 0) {
+          await tx.delivery.createMany({
+            data: matchingEndpoints.map((endpoint) => ({
+              eventId: event.id,
+              endpointId: endpoint.id,
+              status: "PENDING",
+              nextAttemptAt: new Date(),
+            })),
+          });
+        }
+
+        return event;
       });
 
-      // Create PENDING delivery jobs for each matching endpoint
-      if (matchingEndpoints.length > 0) {
-        await tx.delivery.createMany({
-          data: matchingEndpoints.map((endpoint) => ({
-            eventId: event.id,
-            endpointId: endpoint.id,
-            status: "PENDING",
-            nextAttemptAt: new Date(),
-          })),
+      // 202 is for async req success
+      return reply.status(202).send({
+        success: true,
+        idempotentReplay: false,
+        message: "Event accepted for processing",
+        data: {
+          eventId: result.id,
+          eventType: result.eventType,
+          matchedEndpointsCount: matchingEndpoints.length,
+          createdAt: result.createdAt,
+        },
+      });
+    } catch (err) {
+      // Handle simultaneous duplicate requests hitting the DB at the exact same millisecond
+      if (
+        idempotencyKey &&
+        err instanceof Prisma.PrismaClientKnownRequestError &&
+        err.code === "P2002"
+      ) {
+        const existingEvent = await prisma.event.findUnique({
+          where: {
+            projectId_idempotencyKey: {
+              projectId: project.id,
+              idempotencyKey,
+            },
+          },
+          include: {
+            _count: { select: { deliveries: true } },
+          },
         });
+
+        if (existingEvent) {
+          return reply.status(200).send({
+            success: true,
+            idempotentReplay: true,
+            message: "Event already accepted (idempotency key matched)",
+            data: {
+              eventId: existingEvent.id,
+              eventType: existingEvent.eventType,
+              matchedEndpointsCount: existingEvent._count.deliveries,
+              createdAt: existingEvent.createdAt,
+            },
+          });
+        }
       }
 
-      return event;
-    });
-
-   //202 is for async req success
-    return reply.status(202).send({
-      success: true,
-      message: "Event accepted for processing",
-      data: {
-        eventId: result.id,
-        eventType: result.eventType,
-        matchedEndpointsCount: matchingEndpoints.length,
-        createdAt: result.createdAt,
-      },
-    });
-  });
+      throw err;
+    }
+  }
+);
 
 
 fastify.get(

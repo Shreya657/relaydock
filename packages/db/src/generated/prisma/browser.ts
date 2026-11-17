@@ -67,3 +67,13 @@ export type Delivery = Prisma.DeliveryModel
  * 
  */
 export type Attempt = Prisma.AttemptModel
+/**
+ * Model InboundSource
+ * 
+ */
+export type InboundSource = Prisma.InboundSourceModel
+/**
+ * Model InboundEvent
+ * 
+ */
+export type InboundEvent = Prisma.InboundEventModel

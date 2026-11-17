@@ -194,6 +194,7 @@ export type ProjectWhereInput = {
   apiKeys?: Prisma.ApiKeyListRelationFilter
   endpoints?: Prisma.EndpointListRelationFilter
   events?: Prisma.EventListRelationFilter
+  inboundSources?: Prisma.InboundSourceListRelationFilter
 }
 
 export type ProjectOrderByWithRelationInput = {
@@ -207,6 +208,7 @@ export type ProjectOrderByWithRelationInput = {
   apiKeys?: Prisma.ApiKeyOrderByRelationAggregateInput
   endpoints?: Prisma.EndpointOrderByRelationAggregateInput
   events?: Prisma.EventOrderByRelationAggregateInput
+  inboundSources?: Prisma.InboundSourceOrderByRelationAggregateInput
 }
 
 export type ProjectWhereUniqueInput = Prisma.AtLeast<{
@@ -223,6 +225,7 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   apiKeys?: Prisma.ApiKeyListRelationFilter
   endpoints?: Prisma.EndpointListRelationFilter
   events?: Prisma.EventListRelationFilter
+  inboundSources?: Prisma.InboundSourceListRelationFilter
 }, "id">
 
 export type ProjectOrderByWithAggregationInput = {
@@ -259,6 +262,7 @@ export type ProjectCreateInput = {
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutProjectInput
   endpoints?: Prisma.EndpointCreateNestedManyWithoutProjectInput
   events?: Prisma.EventCreateNestedManyWithoutProjectInput
+  inboundSources?: Prisma.InboundSourceCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateInput = {
@@ -271,6 +275,7 @@ export type ProjectUncheckedCreateInput = {
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutProjectInput
   endpoints?: Prisma.EndpointUncheckedCreateNestedManyWithoutProjectInput
   events?: Prisma.EventUncheckedCreateNestedManyWithoutProjectInput
+  inboundSources?: Prisma.InboundSourceUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUpdateInput = {
@@ -283,6 +288,7 @@ export type ProjectUpdateInput = {
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutProjectNestedInput
   endpoints?: Prisma.EndpointUpdateManyWithoutProjectNestedInput
   events?: Prisma.EventUpdateManyWithoutProjectNestedInput
+  inboundSources?: Prisma.InboundSourceUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateInput = {
@@ -295,6 +301,7 @@ export type ProjectUncheckedUpdateInput = {
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutProjectNestedInput
   endpoints?: Prisma.EndpointUncheckedUpdateManyWithoutProjectNestedInput
   events?: Prisma.EventUncheckedUpdateManyWithoutProjectNestedInput
+  inboundSources?: Prisma.InboundSourceUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateManyInput = {
@@ -449,6 +456,20 @@ export type ProjectUpdateOneRequiredWithoutEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutEventsInput, Prisma.ProjectUpdateWithoutEventsInput>, Prisma.ProjectUncheckedUpdateWithoutEventsInput>
 }
 
+export type ProjectCreateNestedOneWithoutInboundSourcesInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutInboundSourcesInput, Prisma.ProjectUncheckedCreateWithoutInboundSourcesInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutInboundSourcesInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneRequiredWithoutInboundSourcesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutInboundSourcesInput, Prisma.ProjectUncheckedCreateWithoutInboundSourcesInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutInboundSourcesInput
+  upsert?: Prisma.ProjectUpsertWithoutInboundSourcesInput
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutInboundSourcesInput, Prisma.ProjectUpdateWithoutInboundSourcesInput>, Prisma.ProjectUncheckedUpdateWithoutInboundSourcesInput>
+}
+
 export type ProjectCreateWithoutUserInput = {
   id?: string
   name: string
@@ -458,6 +479,7 @@ export type ProjectCreateWithoutUserInput = {
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutProjectInput
   endpoints?: Prisma.EndpointCreateNestedManyWithoutProjectInput
   events?: Prisma.EventCreateNestedManyWithoutProjectInput
+  inboundSources?: Prisma.InboundSourceCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutUserInput = {
@@ -469,6 +491,7 @@ export type ProjectUncheckedCreateWithoutUserInput = {
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutProjectInput
   endpoints?: Prisma.EndpointUncheckedCreateNestedManyWithoutProjectInput
   events?: Prisma.EventUncheckedCreateNestedManyWithoutProjectInput
+  inboundSources?: Prisma.InboundSourceUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutUserInput = {
@@ -518,6 +541,7 @@ export type ProjectCreateWithoutApiKeysInput = {
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
   endpoints?: Prisma.EndpointCreateNestedManyWithoutProjectInput
   events?: Prisma.EventCreateNestedManyWithoutProjectInput
+  inboundSources?: Prisma.InboundSourceCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutApiKeysInput = {
@@ -529,6 +553,7 @@ export type ProjectUncheckedCreateWithoutApiKeysInput = {
   updatedAt?: Date | string
   endpoints?: Prisma.EndpointUncheckedCreateNestedManyWithoutProjectInput
   events?: Prisma.EventUncheckedCreateNestedManyWithoutProjectInput
+  inboundSources?: Prisma.InboundSourceUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutApiKeysInput = {
@@ -556,6 +581,7 @@ export type ProjectUpdateWithoutApiKeysInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
   endpoints?: Prisma.EndpointUpdateManyWithoutProjectNestedInput
   events?: Prisma.EventUpdateManyWithoutProjectNestedInput
+  inboundSources?: Prisma.InboundSourceUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutApiKeysInput = {
@@ -567,6 +593,7 @@ export type ProjectUncheckedUpdateWithoutApiKeysInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endpoints?: Prisma.EndpointUncheckedUpdateManyWithoutProjectNestedInput
   events?: Prisma.EventUncheckedUpdateManyWithoutProjectNestedInput
+  inboundSources?: Prisma.InboundSourceUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutEndpointsInput = {
@@ -578,6 +605,7 @@ export type ProjectCreateWithoutEndpointsInput = {
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutProjectInput
   events?: Prisma.EventCreateNestedManyWithoutProjectInput
+  inboundSources?: Prisma.InboundSourceCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutEndpointsInput = {
@@ -589,6 +617,7 @@ export type ProjectUncheckedCreateWithoutEndpointsInput = {
   updatedAt?: Date | string
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutProjectInput
   events?: Prisma.EventUncheckedCreateNestedManyWithoutProjectInput
+  inboundSources?: Prisma.InboundSourceUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutEndpointsInput = {
@@ -616,6 +645,7 @@ export type ProjectUpdateWithoutEndpointsInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutProjectNestedInput
   events?: Prisma.EventUpdateManyWithoutProjectNestedInput
+  inboundSources?: Prisma.InboundSourceUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutEndpointsInput = {
@@ -627,6 +657,7 @@ export type ProjectUncheckedUpdateWithoutEndpointsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutProjectNestedInput
   events?: Prisma.EventUncheckedUpdateManyWithoutProjectNestedInput
+  inboundSources?: Prisma.InboundSourceUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutEventsInput = {
@@ -638,6 +669,7 @@ export type ProjectCreateWithoutEventsInput = {
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutProjectInput
   endpoints?: Prisma.EndpointCreateNestedManyWithoutProjectInput
+  inboundSources?: Prisma.InboundSourceCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutEventsInput = {
@@ -649,6 +681,7 @@ export type ProjectUncheckedCreateWithoutEventsInput = {
   updatedAt?: Date | string
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutProjectInput
   endpoints?: Prisma.EndpointUncheckedCreateNestedManyWithoutProjectInput
+  inboundSources?: Prisma.InboundSourceUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutEventsInput = {
@@ -676,6 +709,7 @@ export type ProjectUpdateWithoutEventsInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutProjectNestedInput
   endpoints?: Prisma.EndpointUpdateManyWithoutProjectNestedInput
+  inboundSources?: Prisma.InboundSourceUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutEventsInput = {
@@ -687,6 +721,71 @@ export type ProjectUncheckedUpdateWithoutEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutProjectNestedInput
   endpoints?: Prisma.EndpointUncheckedUpdateManyWithoutProjectNestedInput
+  inboundSources?: Prisma.InboundSourceUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutInboundSourcesInput = {
+  id?: string
+  name: string
+  description?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutProjectsInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutProjectInput
+  endpoints?: Prisma.EndpointCreateNestedManyWithoutProjectInput
+  events?: Prisma.EventCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutInboundSourcesInput = {
+  id?: string
+  name: string
+  description?: string | null
+  userId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutProjectInput
+  endpoints?: Prisma.EndpointUncheckedCreateNestedManyWithoutProjectInput
+  events?: Prisma.EventUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutInboundSourcesInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutInboundSourcesInput, Prisma.ProjectUncheckedCreateWithoutInboundSourcesInput>
+}
+
+export type ProjectUpsertWithoutInboundSourcesInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutInboundSourcesInput, Prisma.ProjectUncheckedUpdateWithoutInboundSourcesInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutInboundSourcesInput, Prisma.ProjectUncheckedCreateWithoutInboundSourcesInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutInboundSourcesInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutInboundSourcesInput, Prisma.ProjectUncheckedUpdateWithoutInboundSourcesInput>
+}
+
+export type ProjectUpdateWithoutInboundSourcesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutProjectNestedInput
+  endpoints?: Prisma.EndpointUpdateManyWithoutProjectNestedInput
+  events?: Prisma.EventUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutInboundSourcesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutProjectNestedInput
+  endpoints?: Prisma.EndpointUncheckedUpdateManyWithoutProjectNestedInput
+  events?: Prisma.EventUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateManyUserInput = {
@@ -706,6 +805,7 @@ export type ProjectUpdateWithoutUserInput = {
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutProjectNestedInput
   endpoints?: Prisma.EndpointUpdateManyWithoutProjectNestedInput
   events?: Prisma.EventUpdateManyWithoutProjectNestedInput
+  inboundSources?: Prisma.InboundSourceUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutUserInput = {
@@ -717,6 +817,7 @@ export type ProjectUncheckedUpdateWithoutUserInput = {
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutProjectNestedInput
   endpoints?: Prisma.EndpointUncheckedUpdateManyWithoutProjectNestedInput
   events?: Prisma.EventUncheckedUpdateManyWithoutProjectNestedInput
+  inboundSources?: Prisma.InboundSourceUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateManyWithoutUserInput = {
@@ -736,12 +837,14 @@ export type ProjectCountOutputType = {
   apiKeys: number
   endpoints: number
   events: number
+  inboundSources: number
 }
 
 export type ProjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   apiKeys?: boolean | ProjectCountOutputTypeCountApiKeysArgs
   endpoints?: boolean | ProjectCountOutputTypeCountEndpointsArgs
   events?: boolean | ProjectCountOutputTypeCountEventsArgs
+  inboundSources?: boolean | ProjectCountOutputTypeCountInboundSourcesArgs
 }
 
 /**
@@ -775,6 +878,13 @@ export type ProjectCountOutputTypeCountEventsArgs<ExtArgs extends runtime.Types.
   where?: Prisma.EventWhereInput
 }
 
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountInboundSourcesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InboundSourceWhereInput
+}
+
 
 export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -787,6 +897,7 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   apiKeys?: boolean | Prisma.Project$apiKeysArgs<ExtArgs>
   endpoints?: boolean | Prisma.Project$endpointsArgs<ExtArgs>
   events?: boolean | Prisma.Project$eventsArgs<ExtArgs>
+  inboundSources?: boolean | Prisma.Project$inboundSourcesArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
 
@@ -825,6 +936,7 @@ export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   apiKeys?: boolean | Prisma.Project$apiKeysArgs<ExtArgs>
   endpoints?: boolean | Prisma.Project$endpointsArgs<ExtArgs>
   events?: boolean | Prisma.Project$eventsArgs<ExtArgs>
+  inboundSources?: boolean | Prisma.Project$inboundSourcesArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProjectIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -841,6 +953,7 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     apiKeys: Prisma.$ApiKeyPayload<ExtArgs>[]
     endpoints: Prisma.$EndpointPayload<ExtArgs>[]
     events: Prisma.$EventPayload<ExtArgs>[]
+    inboundSources: Prisma.$InboundSourcePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1247,6 +1360,7 @@ export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends runtime.
   apiKeys<T extends Prisma.Project$apiKeysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$apiKeysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApiKeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   endpoints<T extends Prisma.Project$endpointsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$endpointsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EndpointPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   events<T extends Prisma.Project$eventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  inboundSources<T extends Prisma.Project$inboundSourcesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$inboundSourcesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InboundSourcePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1752,6 +1866,30 @@ export type Project$eventsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.EventScalarFieldEnum | Prisma.EventScalarFieldEnum[]
+}
+
+/**
+ * Project.inboundSources
+ */
+export type Project$inboundSourcesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InboundSource
+   */
+  select?: Prisma.InboundSourceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InboundSource
+   */
+  omit?: Prisma.InboundSourceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InboundSourceInclude<ExtArgs> | null
+  where?: Prisma.InboundSourceWhereInput
+  orderBy?: Prisma.InboundSourceOrderByWithRelationInput | Prisma.InboundSourceOrderByWithRelationInput[]
+  cursor?: Prisma.InboundSourceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InboundSourceScalarFieldEnum | Prisma.InboundSourceScalarFieldEnum[]
 }
 
 /**

@@ -406,7 +406,9 @@ export const ModelName = {
   Endpoint: 'Endpoint',
   Event: 'Event',
   Delivery: 'Delivery',
-  Attempt: 'Attempt'
+  Attempt: 'Attempt',
+  InboundSource: 'InboundSource',
+  InboundEvent: 'InboundEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -422,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "project" | "apiKey" | "endpoint" | "event" | "delivery" | "attempt"
+    modelProps: "user" | "session" | "account" | "verification" | "project" | "apiKey" | "endpoint" | "event" | "delivery" | "attempt" | "inboundSource" | "inboundEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1166,6 +1168,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    InboundSource: {
+      payload: Prisma.$InboundSourcePayload<ExtArgs>
+      fields: Prisma.InboundSourceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InboundSourceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundSourcePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InboundSourceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundSourcePayload>
+        }
+        findFirst: {
+          args: Prisma.InboundSourceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundSourcePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InboundSourceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundSourcePayload>
+        }
+        findMany: {
+          args: Prisma.InboundSourceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundSourcePayload>[]
+        }
+        create: {
+          args: Prisma.InboundSourceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundSourcePayload>
+        }
+        createMany: {
+          args: Prisma.InboundSourceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InboundSourceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundSourcePayload>[]
+        }
+        delete: {
+          args: Prisma.InboundSourceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundSourcePayload>
+        }
+        update: {
+          args: Prisma.InboundSourceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundSourcePayload>
+        }
+        deleteMany: {
+          args: Prisma.InboundSourceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InboundSourceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InboundSourceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundSourcePayload>[]
+        }
+        upsert: {
+          args: Prisma.InboundSourceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundSourcePayload>
+        }
+        aggregate: {
+          args: Prisma.InboundSourceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInboundSource>
+        }
+        groupBy: {
+          args: Prisma.InboundSourceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InboundSourceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InboundSourceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InboundSourceCountAggregateOutputType> | number
+        }
+      }
+    }
+    InboundEvent: {
+      payload: Prisma.$InboundEventPayload<ExtArgs>
+      fields: Prisma.InboundEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InboundEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InboundEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundEventPayload>
+        }
+        findFirst: {
+          args: Prisma.InboundEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InboundEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundEventPayload>
+        }
+        findMany: {
+          args: Prisma.InboundEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundEventPayload>[]
+        }
+        create: {
+          args: Prisma.InboundEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundEventPayload>
+        }
+        createMany: {
+          args: Prisma.InboundEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InboundEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundEventPayload>[]
+        }
+        delete: {
+          args: Prisma.InboundEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundEventPayload>
+        }
+        update: {
+          args: Prisma.InboundEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.InboundEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InboundEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InboundEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.InboundEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InboundEventPayload>
+        }
+        aggregate: {
+          args: Prisma.InboundEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInboundEvent>
+        }
+        groupBy: {
+          args: Prisma.InboundEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InboundEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InboundEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InboundEventCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1351,6 +1501,37 @@ export const AttemptScalarFieldEnum = {
 } as const
 
 export type AttemptScalarFieldEnum = (typeof AttemptScalarFieldEnum)[keyof typeof AttemptScalarFieldEnum]
+
+
+export const InboundSourceScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  name: 'name',
+  token: 'token',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InboundSourceScalarFieldEnum = (typeof InboundSourceScalarFieldEnum)[keyof typeof InboundSourceScalarFieldEnum]
+
+
+export const InboundEventScalarFieldEnum = {
+  id: 'id',
+  sourceId: 'sourceId',
+  method: 'method',
+  headers: 'headers',
+  query: 'query',
+  rawBody: 'rawBody',
+  contentType: 'contentType',
+  sourceIp: 'sourceIp',
+  forwardedCount: 'forwardedCount',
+  lastStatusCode: 'lastStatusCode',
+  lastForwardedAt: 'lastForwardedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type InboundEventScalarFieldEnum = (typeof InboundEventScalarFieldEnum)[keyof typeof InboundEventScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1658,6 +1839,8 @@ export type GlobalOmitConfig = {
   event?: Prisma.EventOmit
   delivery?: Prisma.DeliveryOmit
   attempt?: Prisma.AttemptOmit
+  inboundSource?: Prisma.InboundSourceOmit
+  inboundEvent?: Prisma.InboundEventOmit
 }
 
 /* Types for Logging */

@@ -60,7 +60,9 @@ export const ModelName = {
   Endpoint: 'Endpoint',
   Event: 'Event',
   Delivery: 'Delivery',
-  Attempt: 'Attempt'
+  Attempt: 'Attempt',
+  InboundSource: 'InboundSource',
+  InboundEvent: 'InboundEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -225,6 +227,37 @@ export const AttemptScalarFieldEnum = {
 } as const
 
 export type AttemptScalarFieldEnum = (typeof AttemptScalarFieldEnum)[keyof typeof AttemptScalarFieldEnum]
+
+
+export const InboundSourceScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  name: 'name',
+  token: 'token',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InboundSourceScalarFieldEnum = (typeof InboundSourceScalarFieldEnum)[keyof typeof InboundSourceScalarFieldEnum]
+
+
+export const InboundEventScalarFieldEnum = {
+  id: 'id',
+  sourceId: 'sourceId',
+  method: 'method',
+  headers: 'headers',
+  query: 'query',
+  rawBody: 'rawBody',
+  contentType: 'contentType',
+  sourceIp: 'sourceIp',
+  forwardedCount: 'forwardedCount',
+  lastStatusCode: 'lastStatusCode',
+  lastForwardedAt: 'lastForwardedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type InboundEventScalarFieldEnum = (typeof InboundEventScalarFieldEnum)[keyof typeof InboundEventScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -97,6 +97,7 @@ model Project {
   apiKeys     ApiKey[]
   endpoints   Endpoint[]
   events      Event[]
+  inboundSources InboundSource[]
 
   @@index([userId])
   @@map("project")
@@ -191,5 +192,40 @@ model Attempt {
 
   @@index([deliveryId])
   @@map("attempt")
+}
+
+
+model InboundSource {
+  id          String         @id @default(cuid())
+  projectId   String
+  project     Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name        String         
+  token       String         @unique // Unguessable public URL token, e.g. "src_a1b2c3d4e5f6"
+  description String?
+  events      InboundEvent[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([projectId])
+  @@map("inbound_source")
+}
+
+model InboundEvent {
+  id             String        @id @default(cuid())
+  sourceId       String
+  source         InboundSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  method         String        @default("POST")
+  headers        Json          // Exact incoming HTTP headers
+  query          Json?         // Any URL query params (?foo=bar)
+  rawBody        String        @db.Text // Exact raw body string so HMAC signatures remain valid
+  contentType    String?
+  sourceIp       String?
+  forwardedCount Int           @default(0)
+  lastStatusCode Int?          // Last status code returned by user's localhost (e.g., 200 or 500)
+  lastForwardedAt DateTime?
+  createdAt      DateTime      @default(now())
+
+  @@index([sourceId, createdAt(sort: Desc)])
+  @@map("inbound_event")
 }
 

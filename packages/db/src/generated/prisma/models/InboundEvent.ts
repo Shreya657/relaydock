@@ -269,6 +269,7 @@ export type InboundEventWhereInput = {
   lastForwardedAt?: Prisma.DateTimeNullableFilter<"InboundEvent"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"InboundEvent"> | Date | string
   source?: Prisma.XOR<Prisma.InboundSourceScalarRelationFilter, Prisma.InboundSourceWhereInput>
+  attempts?: Prisma.InboundAttemptListRelationFilter
 }
 
 export type InboundEventOrderByWithRelationInput = {
@@ -285,6 +286,7 @@ export type InboundEventOrderByWithRelationInput = {
   lastForwardedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   source?: Prisma.InboundSourceOrderByWithRelationInput
+  attempts?: Prisma.InboundAttemptOrderByRelationAggregateInput
 }
 
 export type InboundEventWhereUniqueInput = Prisma.AtLeast<{
@@ -304,6 +306,7 @@ export type InboundEventWhereUniqueInput = Prisma.AtLeast<{
   lastForwardedAt?: Prisma.DateTimeNullableFilter<"InboundEvent"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"InboundEvent"> | Date | string
   source?: Prisma.XOR<Prisma.InboundSourceScalarRelationFilter, Prisma.InboundSourceWhereInput>
+  attempts?: Prisma.InboundAttemptListRelationFilter
 }, "id">
 
 export type InboundEventOrderByWithAggregationInput = {
@@ -357,6 +360,7 @@ export type InboundEventCreateInput = {
   lastForwardedAt?: Date | string | null
   createdAt?: Date | string
   source: Prisma.InboundSourceCreateNestedOneWithoutEventsInput
+  attempts?: Prisma.InboundAttemptCreateNestedManyWithoutEventInput
 }
 
 export type InboundEventUncheckedCreateInput = {
@@ -372,6 +376,7 @@ export type InboundEventUncheckedCreateInput = {
   lastStatusCode?: number | null
   lastForwardedAt?: Date | string | null
   createdAt?: Date | string
+  attempts?: Prisma.InboundAttemptUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type InboundEventUpdateInput = {
@@ -387,6 +392,7 @@ export type InboundEventUpdateInput = {
   lastForwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   source?: Prisma.InboundSourceUpdateOneRequiredWithoutEventsNestedInput
+  attempts?: Prisma.InboundAttemptUpdateManyWithoutEventNestedInput
 }
 
 export type InboundEventUncheckedUpdateInput = {
@@ -402,6 +408,7 @@ export type InboundEventUncheckedUpdateInput = {
   lastStatusCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastForwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attempts?: Prisma.InboundAttemptUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type InboundEventCreateManyInput = {
@@ -509,6 +516,11 @@ export type InboundEventSumOrderByAggregateInput = {
   lastStatusCode?: Prisma.SortOrder
 }
 
+export type InboundEventScalarRelationFilter = {
+  is?: Prisma.InboundEventWhereInput
+  isNot?: Prisma.InboundEventWhereInput
+}
+
 export type InboundEventCreateNestedManyWithoutSourceInput = {
   create?: Prisma.XOR<Prisma.InboundEventCreateWithoutSourceInput, Prisma.InboundEventUncheckedCreateWithoutSourceInput> | Prisma.InboundEventCreateWithoutSourceInput[] | Prisma.InboundEventUncheckedCreateWithoutSourceInput[]
   connectOrCreate?: Prisma.InboundEventCreateOrConnectWithoutSourceInput | Prisma.InboundEventCreateOrConnectWithoutSourceInput[]
@@ -551,6 +563,20 @@ export type InboundEventUncheckedUpdateManyWithoutSourceNestedInput = {
   deleteMany?: Prisma.InboundEventScalarWhereInput | Prisma.InboundEventScalarWhereInput[]
 }
 
+export type InboundEventCreateNestedOneWithoutAttemptsInput = {
+  create?: Prisma.XOR<Prisma.InboundEventCreateWithoutAttemptsInput, Prisma.InboundEventUncheckedCreateWithoutAttemptsInput>
+  connectOrCreate?: Prisma.InboundEventCreateOrConnectWithoutAttemptsInput
+  connect?: Prisma.InboundEventWhereUniqueInput
+}
+
+export type InboundEventUpdateOneRequiredWithoutAttemptsNestedInput = {
+  create?: Prisma.XOR<Prisma.InboundEventCreateWithoutAttemptsInput, Prisma.InboundEventUncheckedCreateWithoutAttemptsInput>
+  connectOrCreate?: Prisma.InboundEventCreateOrConnectWithoutAttemptsInput
+  upsert?: Prisma.InboundEventUpsertWithoutAttemptsInput
+  connect?: Prisma.InboundEventWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InboundEventUpdateToOneWithWhereWithoutAttemptsInput, Prisma.InboundEventUpdateWithoutAttemptsInput>, Prisma.InboundEventUncheckedUpdateWithoutAttemptsInput>
+}
+
 export type InboundEventCreateWithoutSourceInput = {
   id?: string
   method?: string
@@ -563,6 +589,7 @@ export type InboundEventCreateWithoutSourceInput = {
   lastStatusCode?: number | null
   lastForwardedAt?: Date | string | null
   createdAt?: Date | string
+  attempts?: Prisma.InboundAttemptCreateNestedManyWithoutEventInput
 }
 
 export type InboundEventUncheckedCreateWithoutSourceInput = {
@@ -577,6 +604,7 @@ export type InboundEventUncheckedCreateWithoutSourceInput = {
   lastStatusCode?: number | null
   lastForwardedAt?: Date | string | null
   createdAt?: Date | string
+  attempts?: Prisma.InboundAttemptUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type InboundEventCreateOrConnectWithoutSourceInput = {
@@ -623,6 +651,82 @@ export type InboundEventScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"InboundEvent"> | Date | string
 }
 
+export type InboundEventCreateWithoutAttemptsInput = {
+  id?: string
+  method?: string
+  headers: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  query?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  rawBody: string
+  contentType?: string | null
+  sourceIp?: string | null
+  forwardedCount?: number
+  lastStatusCode?: number | null
+  lastForwardedAt?: Date | string | null
+  createdAt?: Date | string
+  source: Prisma.InboundSourceCreateNestedOneWithoutEventsInput
+}
+
+export type InboundEventUncheckedCreateWithoutAttemptsInput = {
+  id?: string
+  sourceId: string
+  method?: string
+  headers: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  query?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  rawBody: string
+  contentType?: string | null
+  sourceIp?: string | null
+  forwardedCount?: number
+  lastStatusCode?: number | null
+  lastForwardedAt?: Date | string | null
+  createdAt?: Date | string
+}
+
+export type InboundEventCreateOrConnectWithoutAttemptsInput = {
+  where: Prisma.InboundEventWhereUniqueInput
+  create: Prisma.XOR<Prisma.InboundEventCreateWithoutAttemptsInput, Prisma.InboundEventUncheckedCreateWithoutAttemptsInput>
+}
+
+export type InboundEventUpsertWithoutAttemptsInput = {
+  update: Prisma.XOR<Prisma.InboundEventUpdateWithoutAttemptsInput, Prisma.InboundEventUncheckedUpdateWithoutAttemptsInput>
+  create: Prisma.XOR<Prisma.InboundEventCreateWithoutAttemptsInput, Prisma.InboundEventUncheckedCreateWithoutAttemptsInput>
+  where?: Prisma.InboundEventWhereInput
+}
+
+export type InboundEventUpdateToOneWithWhereWithoutAttemptsInput = {
+  where?: Prisma.InboundEventWhereInput
+  data: Prisma.XOR<Prisma.InboundEventUpdateWithoutAttemptsInput, Prisma.InboundEventUncheckedUpdateWithoutAttemptsInput>
+}
+
+export type InboundEventUpdateWithoutAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  method?: Prisma.StringFieldUpdateOperationsInput | string
+  headers?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  query?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  rawBody?: Prisma.StringFieldUpdateOperationsInput | string
+  contentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  forwardedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastStatusCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastForwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  source?: Prisma.InboundSourceUpdateOneRequiredWithoutEventsNestedInput
+}
+
+export type InboundEventUncheckedUpdateWithoutAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceId?: Prisma.StringFieldUpdateOperationsInput | string
+  method?: Prisma.StringFieldUpdateOperationsInput | string
+  headers?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  query?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  rawBody?: Prisma.StringFieldUpdateOperationsInput | string
+  contentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  forwardedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastStatusCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastForwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type InboundEventCreateManySourceInput = {
   id?: string
   method?: string
@@ -649,6 +753,7 @@ export type InboundEventUpdateWithoutSourceInput = {
   lastStatusCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastForwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attempts?: Prisma.InboundAttemptUpdateManyWithoutEventNestedInput
 }
 
 export type InboundEventUncheckedUpdateWithoutSourceInput = {
@@ -663,6 +768,7 @@ export type InboundEventUncheckedUpdateWithoutSourceInput = {
   lastStatusCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lastForwardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attempts?: Prisma.InboundAttemptUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type InboundEventUncheckedUpdateManyWithoutSourceInput = {
@@ -680,6 +786,35 @@ export type InboundEventUncheckedUpdateManyWithoutSourceInput = {
 }
 
 
+/**
+ * Count Type InboundEventCountOutputType
+ */
+
+export type InboundEventCountOutputType = {
+  attempts: number
+}
+
+export type InboundEventCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  attempts?: boolean | InboundEventCountOutputTypeCountAttemptsArgs
+}
+
+/**
+ * InboundEventCountOutputType without action
+ */
+export type InboundEventCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InboundEventCountOutputType
+   */
+  select?: Prisma.InboundEventCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * InboundEventCountOutputType without action
+ */
+export type InboundEventCountOutputTypeCountAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InboundAttemptWhereInput
+}
+
 
 export type InboundEventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -695,6 +830,8 @@ export type InboundEventSelect<ExtArgs extends runtime.Types.Extensions.Internal
   lastForwardedAt?: boolean
   createdAt?: boolean
   source?: boolean | Prisma.InboundSourceDefaultArgs<ExtArgs>
+  attempts?: boolean | Prisma.InboundEvent$attemptsArgs<ExtArgs>
+  _count?: boolean | Prisma.InboundEventCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inboundEvent"]>
 
 export type InboundEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -747,6 +884,8 @@ export type InboundEventSelectScalar = {
 export type InboundEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sourceId" | "method" | "headers" | "query" | "rawBody" | "contentType" | "sourceIp" | "forwardedCount" | "lastStatusCode" | "lastForwardedAt" | "createdAt", ExtArgs["result"]["inboundEvent"]>
 export type InboundEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   source?: boolean | Prisma.InboundSourceDefaultArgs<ExtArgs>
+  attempts?: boolean | Prisma.InboundEvent$attemptsArgs<ExtArgs>
+  _count?: boolean | Prisma.InboundEventCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InboundEventIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   source?: boolean | Prisma.InboundSourceDefaultArgs<ExtArgs>
@@ -759,6 +898,7 @@ export type $InboundEventPayload<ExtArgs extends runtime.Types.Extensions.Intern
   name: "InboundEvent"
   objects: {
     source: Prisma.$InboundSourcePayload<ExtArgs>
+    attempts: Prisma.$InboundAttemptPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1168,6 +1308,7 @@ readonly fields: InboundEventFieldRefs;
 export interface Prisma__InboundEventClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   source<T extends Prisma.InboundSourceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InboundSourceDefaultArgs<ExtArgs>>): Prisma.Prisma__InboundSourceClient<runtime.Types.Result.GetResult<Prisma.$InboundSourcePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  attempts<T extends Prisma.InboundEvent$attemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InboundEvent$attemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InboundAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1607,6 +1748,30 @@ export type InboundEventDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many InboundEvents to delete.
    */
   limit?: number
+}
+
+/**
+ * InboundEvent.attempts
+ */
+export type InboundEvent$attemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InboundAttempt
+   */
+  select?: Prisma.InboundAttemptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InboundAttempt
+   */
+  omit?: Prisma.InboundAttemptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InboundAttemptInclude<ExtArgs> | null
+  where?: Prisma.InboundAttemptWhereInput
+  orderBy?: Prisma.InboundAttemptOrderByWithRelationInput | Prisma.InboundAttemptOrderByWithRelationInput[]
+  cursor?: Prisma.InboundAttemptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InboundAttemptScalarFieldEnum | Prisma.InboundAttemptScalarFieldEnum[]
 }
 
 /**

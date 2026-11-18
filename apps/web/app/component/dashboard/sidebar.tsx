@@ -12,7 +12,8 @@ import {
   Activity, 
   Zap,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Radio
 } from "lucide-react";
 
 const navigation = [
@@ -21,6 +22,7 @@ const navigation = [
   { name: "API Keys", href: "/api-keys", icon: KeyRound },
   { name: "Endpoints", href: "/endpoints", icon: Webhook },
   { name: "Events & Logs", href: "/events", icon: Activity },
+  {name:"Inbound Tunnel", href:"/inbound", icon:Radio}
 ];
 
 export function Sidebar() {

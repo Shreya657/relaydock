@@ -62,7 +62,8 @@ export const ModelName = {
   Delivery: 'Delivery',
   Attempt: 'Attempt',
   InboundSource: 'InboundSource',
-  InboundEvent: 'InboundEvent'
+  InboundEvent: 'InboundEvent',
+  InboundAttempt: 'InboundAttempt'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -258,6 +259,20 @@ export const InboundEventScalarFieldEnum = {
 } as const
 
 export type InboundEventScalarFieldEnum = (typeof InboundEventScalarFieldEnum)[keyof typeof InboundEventScalarFieldEnum]
+
+
+export const InboundAttemptScalarFieldEnum = {
+  id: 'id',
+  eventId: 'eventId',
+  targetUrl: 'targetUrl',
+  statusCode: 'statusCode',
+  durationMs: 'durationMs',
+  errorMessage: 'errorMessage',
+  isReplay: 'isReplay',
+  createdAt: 'createdAt'
+} as const
+
+export type InboundAttemptScalarFieldEnum = (typeof InboundAttemptScalarFieldEnum)[keyof typeof InboundAttemptScalarFieldEnum]
 
 
 export const SortOrder = {

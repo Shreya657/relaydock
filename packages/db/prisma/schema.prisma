@@ -224,8 +224,23 @@ model InboundEvent {
   lastStatusCode Int?          // Last status code returned by user's localhost (e.g., 200 or 500)
   lastForwardedAt DateTime?
   createdAt      DateTime      @default(now())
+  attempts        InboundAttempt[]
 
   @@index([sourceId, createdAt(sort: Desc)])
   @@map("inbound_event")
+}
+
+model InboundAttempt {
+  id           String       @id @default(cuid())
+  eventId      String
+  event        InboundEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  targetUrl    String?
+  statusCode   Int?
+  durationMs   Int?
+  errorMessage String?
+  isReplay     Boolean      @default(false)
+  createdAt    DateTime     @default(now())
+
+  @@index([eventId, createdAt])
 }
 

@@ -14,6 +14,7 @@ import { manualReplayRoutes } from "./routes/manualReplay.js";
 import { sendTestRoutes } from "./routes/sendTest.js";
 import { rollSecretRoutes } from "./routes/rollSecret.js";
 import { bulkReplayHandler } from "./routes/bulkReplay.js";
+import { inboundRoutes } from "./routes/inbound.js";
 
 const app = Fastify({
   logger: true,
@@ -121,6 +122,7 @@ const start = async () => {
     app.register(sendTestRoutes);
     app.register(rollSecretRoutes);
     app.register(bulkReplayHandler)
+    app.register(inboundRoutes);
 
     await app.listen({
       port: 3001,

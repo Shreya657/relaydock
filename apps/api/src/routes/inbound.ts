@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import { prisma } from "@relaydock/db";
 import { inboundBus } from "../lib/inbound.js";
 import { authenticate } from "../middleware/authenticate.js";
+import { hashApiKey } from "../utils/crypto.js";
 
 
 const createSourceSchema = z.object({
@@ -13,30 +14,37 @@ const createSourceSchema = z.object({
 
 const ackForwardSchema = z.object({
   statusCode: z.number().int().min(100).max(599),
+  targetUrl: z.string().max(500).optional(),
+  durationMs: z.number().int().min(0).optional(),
+  errorMessage: z.string().max(1000).optional(),
+  isReplay: z.boolean().optional(),
 });
 
 // authenticate CLI via Bearer API key OR dashboard session
-async function resolveUserId(request: any): Promise<string | null> {
+async function resolveAuthScope(
+  request: any
+): Promise<{ userId: string; projectId?: string } | null> {
   if (request.authSession?.user?.id) {
-    return request.authSession.user.id;
+    return { userId: request.authSession.user.id };
   }
 
   const authHeader = request.headers.authorization;
   if (authHeader?.startsWith("Bearer ")) {
     const rawKey = authHeader.slice(7).trim();
-    const keyHash = crypto.createHash("sha256").update(rawKey).digest("hex");
+    const keyHash = hashApiKey(rawKey);
 
-    const apiKey = await prisma.apiKey.findFirst({
-      where: {
-        OR: [{ keyHash }, { key: rawKey }], // supports hashed or plain depending on ApiKey schema
-      },
+    const apiKey = await prisma.apiKey.findUnique({
+      where: { keyHash },
       include: {
-        project: { select: { userId: true } },
+        project: { select: { id: true, userId: true } },
       },
     });
 
-    if (apiKey?.project?.userId) {
-      return apiKey.project.userId;
+    if (apiKey?.project) {
+      return {
+        userId: apiKey.project.userId,
+        projectId: apiKey.project.id,
+      };
     }
   }
 
@@ -114,37 +122,40 @@ export async function inboundRoutes(fastify: FastifyInstance) {
   });
 
   //  REAL-TIME SSE TUNNEL STREAM FOR CLI: GET 
+// REAL-TIME SSE TUNNEL STREAM FOR CLI: GET /v1/inbound/listen/:token
   fastify.get("/v1/inbound/listen/:token", async (request, reply) => {
     const { token } = request.params as { token: string };
-    const userId = await resolveUserId(request);
+    const auth = await resolveAuthScope(request);
 
-    if (!userId) {
+    if (!auth) {
       return reply.status(401).send({ error: "Unauthorized: Invalid API key" });
     }
 
     const source = await prisma.inboundSource.findFirst({
       where: {
         token,
-        project: { userId },
+        ...(auth.projectId
+          ? { projectId: auth.projectId }
+          : { project: { userId: auth.userId } }),
       },
       select: { id: true, name: true, token: true },
     });
 
     if (!source) {
       return reply.status(404).send({
-        error: "Inbound source not found or does not belong to your account",
+        error: auth.projectId
+          ? "Inbound source not found in the project associated with this API key"
+          : "Inbound source not found or does not belong to your account",
       });
     }
 
-    // Configure HTTP headers for Server-Sent Events (SSE)
     reply.raw.writeHead(200, {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache, no-transform",
       Connection: "keep-alive",
-      "X-Accel-Buffering": "no", // Disables Nginx/proxy buffering so events stream instantly
+      "X-Accel-Buffering": "no",
     });
 
-    // Send initial connected handshake event
     reply.raw.write(
       `event: connected\ndata: ${JSON.stringify({
         sourceId: source.id,
@@ -153,12 +164,10 @@ export async function inboundRoutes(fastify: FastifyInstance) {
       })}\n\n`
     );
 
-    // Subscribe to live + replayed events for this source
     const unsubscribe = inboundBus.subscribe(source.token, (event) => {
       reply.raw.write(`event: webhook\ndata: ${JSON.stringify(event)}\n\n`);
     });
 
-    // Keep-alive ping every 20s so load balancers / NATs don't drop idle connections
     const heartbeat = setInterval(() => {
       reply.raw.write(`: heartbeat\n\n`);
     }, 20_000);
@@ -175,9 +184,9 @@ export async function inboundRoutes(fastify: FastifyInstance) {
   // Records the HTTP status code returned by the user's localhost server
   fastify.post("/v1/inbound/events/:eventId/ack", async (request, reply) => {
     const { eventId } = request.params as { eventId: string };
-    const userId = await resolveUserId(request);
+    const auth = await resolveAuthScope(request);
 
-    if (!userId) {
+    if (!auth) {
       return reply.status(401).send({ error: "Unauthorized" });
     }
 
@@ -189,7 +198,7 @@ export async function inboundRoutes(fastify: FastifyInstance) {
     const event = await prisma.inboundEvent.findFirst({
       where: {
         id: eventId,
-        source: { project: { userId } },
+        source: { project: { userId: auth.userId } },
       },
       select: { id: true },
     });
@@ -198,14 +207,26 @@ export async function inboundRoutes(fastify: FastifyInstance) {
       return reply.status(404).send({ error: "Event not found" });
     }
 
-    const updated = await prisma.inboundEvent.update({
-      where: { id: eventId },
-      data: {
-        forwardedCount: { increment: 1 },
-        lastStatusCode: parsed.data.statusCode,
-        lastForwardedAt: new Date(),
-      },
-    });
+   const [updated] = await prisma.$transaction([
+      prisma.inboundEvent.update({
+        where: { id: eventId },
+        data: {
+          forwardedCount: { increment: 1 },
+          ...(parsed.data.statusCode != null ? { lastStatusCode: parsed.data.statusCode } : {}),
+          lastForwardedAt: new Date(),
+        },
+      }),
+      prisma.inboundAttempt.create({
+        data: {
+          eventId,
+          statusCode: parsed.data.statusCode ?? null,
+          targetUrl: parsed.data.targetUrl ?? null,
+          durationMs: parsed.data.durationMs ?? null,
+          errorMessage: parsed.data.errorMessage ?? null,
+          isReplay: parsed.data.isReplay ?? false,
+        },
+      }),
+    ]);
 
     return reply.status(200).send({ success: true, data: updated });
   });
@@ -288,10 +309,16 @@ export async function inboundRoutes(fastify: FastifyInstance) {
       });
       if (!source) return reply.status(404).send({ error: "Source not found" });
 
-      const events = await prisma.inboundEvent.findMany({
+     const events = await prisma.inboundEvent.findMany({
         where: { sourceId },
         orderBy: { createdAt: "desc" },
         take: 50,
+        include: {
+          attempts: {
+            orderBy: { createdAt: "desc" },
+            take: 25,
+          },
+        },
       });
 
       return reply.status(200).send({ success: true, data: events });
@@ -299,6 +326,7 @@ export async function inboundRoutes(fastify: FastifyInstance) {
   );
 
   // Replay a captured event straight down to any connected CLI listener
+// Replay a captured event straight down to any connected CLI listener
   fastify.post(
     "/v1/inbound/events/:eventId/replay",
     { preHandler: authenticate },
@@ -319,7 +347,21 @@ export async function inboundRoutes(fastify: FastifyInstance) {
         return reply.status(404).send({ error: "Inbound event not found" });
       }
 
+      if (event.forwardedCount >= 50) {
+        return reply.status(429).send({
+          error: "Replay Limit Reached",
+          message: "Maximum 50 replays per captured event.",
+        });
+      }
+
       const listenerCount = inboundBus.listenerCount(`source:${event.source.token}`);
+
+      if (listenerCount === 0) {
+        return reply.status(409).send({
+          error: "No Active CLI Listener",
+          message: "Start `relaydock listen` in your terminal before replaying events.",
+        });
+      }
 
       inboundBus.publish(event.source.token, {
         id: event.id,
@@ -334,20 +376,10 @@ export async function inboundRoutes(fastify: FastifyInstance) {
         isReplay: true,
       });
 
-
-if (listenerCount === 0) {
-  return reply.status(409).send({
-    error: "No Active CLI Listener",
-    message: "Start `relaydock listen` in your terminal before replaying events.",
-  });
-}
-
-if (event.forwardedCount >= 50) {
-  return reply.status(429).send({
-    error: "Replay Limit Reached",
-    message: "Maximum 50 replays per captured event.",
-  });
-}
+      return reply.status(200).send({
+        success: true,
+        message: `Replayed event to ${listenerCount} connected CLI listener(s).`,
+      });
     }
   );
 }

@@ -101,3 +101,8 @@ export type InboundSource = Prisma.InboundSourceModel
  * 
  */
 export type InboundEvent = Prisma.InboundEventModel
+/**
+ * Model InboundAttempt
+ * 
+ */
+export type InboundAttempt = Prisma.InboundAttemptModel

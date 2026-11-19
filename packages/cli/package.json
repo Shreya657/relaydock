@@ -1,14 +1,30 @@
 {
-  "name": "@relaydock/cli",
+  "name": "relaydock",
   "version": "0.1.0",
   "description": "Official RelayDock CLI for local webhook tunneling and replay",
   "type": "module",
   "bin": {
     "relaydock": "./dist/index.js"
   },
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts --clean",
-    "dev": "tsx src/index.ts"
+    "dev": "tsx src/index.ts",
+    "prepublishOnly": "pnpm run build"
+  },
+  "keywords": [
+    "webhook",
+    "tunnel",
+    "cli",
+    "relaydock",
+    "sse"
+  ],
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
   },
   "dependencies": {
     "commander": "^12.1.0",

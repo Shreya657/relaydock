@@ -1,0 +1,634 @@
+import React from "react";
+import Link from "next/link";
+import {
+  Radio,
+  ArrowLeft,
+  ArrowRight,
+  ShieldCheck,
+  Repeat,
+  Terminal,
+  Cpu,
+  Database,
+  Server,
+  Layers,
+  AlertTriangle,
+} from "lucide-react";
+import { MultiModeCodeTabs, SingleCodeBlock } from "../component/docs/codeTabs";
+import { DocsSidebar } from "../component/docs/docSidebar";
+
+
+export default function DocsPage() {
+  return (
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-emerald-400 selection:text-zinc-950">
+      {/* Top Navbar */}
+      <header className="sticky top-0 z-40 border-b border-zinc-900 bg-zinc-950/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+          <div className="flex items-center gap-3">
+            <Link href="/" className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+                <Radio className="h-4 w-4" />
+              </div>
+              <span className="font-mono text-base font-bold tracking-tight text-white">
+                RelayDock
+              </span>
+            </Link>
+            <span className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-emerald-400">
+             Docs
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Home
+            </Link>
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-300"
+            >
+              Dashboard
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Layout */}
+      <div className="mx-auto max-w-6xl px-6 py-10 lg:grid lg:grid-cols-12 lg:gap-10">
+        <DocsSidebar />
+
+        <main className="space-y-16 lg:col-span-9">
+          {/* 1. WHAT IS RELAYDOCK */}
+          <section id="introduction" className="scroll-mt-24 space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/70 px-3 py-1 font-mono text-[11px] text-emerald-400">
+              <span>OVERVIEW</span>
+              <span className="text-zinc-600">•</span>
+              <span className="text-zinc-400">API • SDK • CLI</span>
+            </div>
+
+            <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              What is RelayDock?
+            </h1>
+
+            <p className="text-sm leading-relaxed text-zinc-300 sm:text-base">
+              RelayDock is a full-lifecycle webhook infrastructure platform engineered for modern backends. It solves both halves of event-driven communication:
+            </p>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+                  1. Outbound Reliability Engine
+                </span>
+                <h3 className="mt-1.5 text-sm font-semibold text-white">
+                  Guaranteed Event Delivery
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                  Publish events once via REST API or <code className="text-zinc-200">@relaydock/node</code>. RelayDock fans out signed deliveries to subscribed customer URLs with exponential backoff retries, Dead Letter Queues (DLQ), SSRF IP validation, and circuit breakers.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-400">
+                  2. Inbound Capture & Tunnel
+                </span>
+                <h3 className="mt-1.5 text-sm font-semibold text-white">
+                  Permanent URLs + Localhost SSE
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                  Generate permanent public ingress URLs (<code className="text-zinc-200">/in/:sourceToken</code>) for Stripe, Razorpay, or GitHub. Every payload is stored in Postgres and streamed in real time to <code className="text-zinc-200">localhost</code> via <code className="text-zinc-200">@relaydock/cli</code> with 1-click dashboard replay.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* 2. HOW IT WORKS */}
+          <section id="how-it-works" className="scroll-mt-24 space-y-5 border-t border-zinc-900 pt-12">
+            <p className="font-mono text-xs uppercase tracking-widest text-emerald-400">
+              // Architecture & Internals
+            </p>
+            <h2 className="text-2xl font-bold text-white">How It Works</h2>
+            <p className="text-sm leading-relaxed text-zinc-400">
+              RelayDock decouples fast HTTP ingestion from asynchronous network dispatch so your application never blocks on slow or failing third-party endpoints.
+            </p>
+
+            {/* Visual Flow Cards */}
+            <div className="grid gap-4 md:grid-cols-3">
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900/30 p-4">
+                <div className="flex items-center gap-2 font-mono text-xs font-semibold text-emerald-400">
+                  <Server className="h-4 w-4" />
+                  <span>Step 1 • Ingestion</span>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                  <code className="text-zinc-200">POST /v1/events</code> validates your project API key, checks <code className="text-zinc-200">Idempotency-Key</code> uniqueness, persists the immutable event in PostgreSQL, and creates per-endpoint delivery records.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900/30 p-4">
+                <div className="flex items-center gap-2 font-mono text-xs font-semibold text-amber-400">
+                  <Database className="h-4 w-4" />
+                  <span>Step 2 • Atomic Claiming</span>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                  Background workers pull jobs from Redis and perform atomic row-level status transitions (<code className="text-zinc-200">PENDING → PROCESSING</code>) so concurrent workers never double-deliver an event.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900/30 p-4">
+                <div className="flex items-center gap-2 font-mono text-xs font-semibold text-emerald-400">
+                  <Cpu className="h-4 w-4" />
+                  <span>Step 3 • Signed Dispatch</span>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                  Before opening a socket, the worker resolves DNS to block private/SSRF IPs, verifies circuit breaker health, signs the raw JSON with HMAC-SHA256, and logs latency + status code.
+                </p>
+              </div>
+            </div>
+
+            <SingleCodeBlock
+              language="architecture"
+              filename="dual-engine-topology"
+              code={`OUTBOUND FLOW:
+[Your App / SDK] ──POST /v1/events──▶ [Fastify API] ──▶ [Postgres + Redis]
+                                                               │
+                                                               ▼
+[Customer Endpoint] ◀──HMAC Signed HTTP── [Worker: SSRF Check + Circuit Breaker]
+
+INBOUND TUNNEL FLOW:
+[Stripe / Razorpay] ──POST /in/:token──▶ [Ingress API] ──▶ [Postgres InboundEvent]
+                                              │
+                                       (EventEmitter SSE)
+                                              ▼
+                                      [@relaydock/cli] ──▶ http://localhost:3000/webhooks
+                                              │
+                                       POST /ack (status, ms) ──▶ [InboundAttempt History]`}
+            />
+          </section>
+
+          {/* 3. QUICKSTART (3-WAY TOGGLE) */}
+          <section id="quickstart" className="scroll-mt-24 space-y-5 border-t border-zinc-900 pt-12">
+            <p className="font-mono text-xs uppercase tracking-widest text-emerald-400">
+              // Quickstart
+            </p>
+            <h2 className="text-2xl font-bold text-white">5-Minute Setup</h2>
+            <p className="text-sm text-zinc-400">
+              Choose how you want to interact with RelayDock—direct HTTP API, the official Node.js/TypeScript SDK, or the local tunnel CLI:
+            </p>
+
+            <MultiModeCodeTabs
+              title="Install & Initialize"
+              tabs={[
+                {
+                  id: "api",
+                  label: "REST API",
+                  language: "bash",
+                  code: `# Base URL (Local or Cloud)
+export RELAYDOCK_URL="https://api.relaydock.dev"
+export RELAYDOCK_API_KEY="rd_live_9f8a7b6c5d4e3f2a1b0c"
+
+# Verify API connectivity and project auth
+curl -X GET "$RELAYDOCK_URL/v1/endpoints" \\
+  -H "Authorization: Bearer $RELAYDOCK_API_KEY"`,
+                },
+                {
+                  id: "sdk",
+                  label: "Node SDK",
+                  language: "typescript",
+                  code: `// 1. Install the official SDK
+// npm install @relaydock/node
+
+import { RelayDock } from "@relaydock/node";
+
+const relaydock = new RelayDock({
+  apiKey: process.env.RELAYDOCK_API_KEY!,
+  baseUrl: process.env.RELAYDOCK_URL, // defaults to https://api.relaydock.dev
+});`,
+                },
+                {
+                  id: "cli",
+                  label: "CLI Tunnel",
+                  language: "bash",
+                  code: `# 1. Install the CLI globally (or run with npx)
+npm install -g @relaydock/cli
+
+# 2. Print interactive setup instructions
+relaydock guide
+
+# 3. Start forwarding inbound webhooks to localhost
+relaydock listen \\
+  --source src_7a40295f38e1f9df256849f0 \\
+  --forward http://localhost:3000/api/webhooks \\
+  --api-key rd_live_9f8a7b6c5d4e3f2a1b0c`,
+                },
+              ]}
+            />
+          </section>
+
+          {/* 4. AUTHENTICATION & PROJECTS */}
+          <section id="authentication" className="scroll-mt-24 space-y-4 border-t border-zinc-900 pt-12">
+            <p className="font-mono text-xs uppercase tracking-widest text-emerald-400">
+              // Security Scope
+            </p>
+            <h2 className="text-2xl font-bold text-white">Authentication & Multi-Project Isolation</h2>
+            <p className="text-sm leading-relaxed text-zinc-400">
+              Every API key in RelayDock is scoped to a single <strong className="text-zinc-200">Project</strong> (e.g., Production, Staging, or a specific microservice). Keys are hashed with SHA-256 at rest—raw secrets are shown once upon creation in <code className="font-mono text-xs text-zinc-200">Dashboard → API Keys</code>.
+            </p>
+
+            <SingleCodeBlock
+              language="http"
+              filename="request-headers"
+              code={`Authorization: Bearer rd_live_9f8a7b6c5d4e3f2a1b0c
+Content-Type: application/json
+Idempotency-Key: evt_order_2026_00192`}
+            />
+          </section>
+
+          {/* 5. PUBLISHING EVENTS (3-WAY TOGGLE) */}
+          <section id="publish-events" className="scroll-mt-24 space-y-5 border-t border-zinc-900 pt-12">
+            <p className="font-mono text-xs uppercase tracking-widest text-emerald-400">
+              // Outbound Delivery
+            </p>
+            <h2 className="text-2xl font-bold text-white">Publishing & Inspecting Events</h2>
+            <p className="text-sm leading-relaxed text-zinc-400">
+              When you publish an event, RelayDock matches all enabled endpoints subscribed to that <code className="font-mono text-xs text-zinc-200">type</code> (or wildcard <code className="font-mono text-xs text-zinc-200">*</code>) within your project and queues asynchronous deliveries.
+            </p>
+
+            <MultiModeCodeTabs
+              title="Publish Event & Fan-Out"
+              tabs={[
+                {
+                  id: "api",
+                  label: "REST API",
+                  language: "bash",
+                  code: `curl -X POST https://api.relaydock.dev/v1/events \\
+  -H "Authorization: Bearer rd_live_9f8a7b6c5d4e3f2a1b0c" \\
+  -H "Content-Type: application/json" \\
+  -H "Idempotency-Key: pay_2026_99182" \\
+  -d '{
+    "type": "payment.captured",
+    "data": {
+      "paymentId": "pay_2026_99182",
+      "amount": 49900,
+      "currency": "INR"
+    }
+  }'
+
+# Response (202 Accepted):
+# {
+#   "success": true,
+#   "data": { "eventId": "cmwl7egpj0001botwimtiiiju", "deliveriesQueued": 2 }
+# }`,
+                },
+                {
+                  id: "sdk",
+                  label: "Node SDK",
+                  language: "typescript",
+                  code: `import { RelayDock } from "@relaydock/node";
+
+const relaydock = new RelayDock({
+  apiKey: process.env.RELAYDOCK_API_KEY!,
+});
+
+// Publish with automatic idempotency protection
+const { eventId, deliveriesQueued } = await relaydock.events.publish({
+  type: "payment.captured",
+  idempotencyKey: "pay_2026_99182",
+  data: {
+    paymentId: "pay_2026_99182",
+    amount: 49900,
+    currency: "INR",
+  },
+});
+
+console.log(\`Event \${eventId} queued for \${deliveriesQueued} endpoints\`);`,
+                },
+                {
+                  id: "cli",
+                  label: "CLI Test Trigger",
+                  language: "bash",
+                  code: `# Simulate an incoming provider webhook against your local tunnel source
+curl -X POST https://api.relaydock.dev/in/src_7a40295f38e1f9df256849f0 \\
+  -H "Content-Type: application/json" \\
+  -H "X-Razorpay-Signature: test_sig_987654" \\
+  -d '{"event":"payment.captured","payload":{"amount":49900,"currency":"INR"}}'`,
+                },
+              ]}
+            />
+          </section>
+
+          {/* 6. INBOUND TUNNEL & LOCALHOST */}
+          <section id="inbound-tunnel" className="scroll-mt-24 space-y-5 border-t border-zinc-900 pt-12">
+            <p className="font-mono text-xs uppercase tracking-widest text-amber-400">
+              // Inbound Tunnel Engine
+            </p>
+            <h2 className="text-2xl font-bold text-white">Inbound Webhook Capture & Local Tunneling</h2>
+            <p className="text-sm leading-relaxed text-zinc-400">
+              Traditional tunneling tools generate random ephemeral URLs that break every time you restart your terminal, and drop payloads if your local server isn&apos;t running. RelayDock solves both:
+            </p>
+
+            <ul className="space-y-2 text-xs text-zinc-300 sm:text-sm">
+              <li className="flex items-start gap-2.5">
+                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                <span>
+                  <strong className="text-white">Permanent Ingress URLs:</strong> Configure <code className="font-mono text-xs text-emerald-300">https://api.relaydock.dev/in/src_...</code> once inside Stripe, Razorpay, or GitHub webhook settings.
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                <span>
+                  <strong className="text-white">Zero-Polling SSE Push:</strong> Incoming requests emit immediately over an internal Node.js <code className="font-mono text-xs text-zinc-200">EventEmitter</code> stream to connected CLI listeners without database polling overhead.
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                <span>
+                  <strong className="text-white">Attempt History & 1-Click Replay:</strong> Every local forward reports back HTTP status, target URL, and round-trip latency (<code className="font-mono text-xs text-zinc-200">ms</code>). Re-send any historical payload from the dashboard while debugging your handler.
+                </span>
+              </li>
+            </ul>
+
+            <MultiModeCodeTabs
+              title="Inbound Source & Replay Workflow"
+              tabs={[
+                {
+                  id: "cli",
+                  label: "CLI Tunnel",
+                  language: "bash",
+                  code: `# Forward incoming webhooks from your permanent source to localhost:3000
+relaydock listen \\
+  --source src_7a40295f38e1f9df256849f0 \\
+  --forward http://localhost:3000/api/webhooks \\
+  --api-key rd_live_9f8a7b6c5d4e3f2a1b0c
+
+# Terminal output:
+# ✦ Connected to RelayDock SSE stream
+#   POST http://localhost:3000/api/webhooks → 200 OK (18ms) id=cmwl7egpj
+#   [REPLAY] POST http://localhost:3000/api/webhooks → 200 OK (11ms) id=cmwl7egpj`,
+                },
+                {
+                  id: "api",
+                  label: "REST API",
+                  language: "bash",
+                  code: `# 1. List captured inbound events for a source
+curl -X GET https://api.relaydock.dev/v1/inbound-sources/<SOURCE_ID>/events \\
+  -H "Authorization: Bearer rd_live_9f8a7b6c5d4e3f2a1b0c"
+
+# 2. Trigger a replay to the active CLI listener
+curl -X POST https://api.relaydock.dev/v1/inbound/events/<EVENT_ID>/replay \\
+  -H "Authorization: Bearer rd_live_9f8a7b6c5d4e3f2a1b0c"`,
+                },
+                {
+                  id: "sdk",
+                  label: "Local Receiver (Next.js)",
+                  language: "typescript",
+                  code: `// apps/web/app/api/webhooks/route.ts
+import { NextRequest, NextResponse } from "next/server";
+
+export async function POST(req: NextRequest) {
+  const rawBody = await req.text();
+  const signature = req.headers.get("x-razorpay-signature");
+
+  // Process webhook locally with original headers preserved by RelayDock
+  const payload = JSON.parse(rawBody);
+  console.log("Received event:", payload.event, { signature });
+
+  return NextResponse.json({ received: true });
+}`,
+                },
+              ]}
+            />
+          </section>
+
+          {/* 7. CLI COMMAND REFERENCE */}
+          <section id="cli-reference" className="scroll-mt-24 space-y-4 border-t border-zinc-900 pt-12">
+            <p className="font-mono text-xs uppercase tracking-widest text-emerald-400">
+              // @relaydock/cli
+            </p>
+            <h2 className="text-2xl font-bold text-white">CLI Command Reference</h2>
+
+            <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/30">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-zinc-800 bg-zinc-900/80 font-mono text-zinc-400">
+                  <tr>
+                    <th className="px-4 py-3">Command / Flag</th>
+                    <th className="px-4 py-3">Required</th>
+                    <th className="px-4 py-3">Description</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-800/80 text-zinc-300">
+                  <tr>
+                    <td className="px-4 py-3 font-mono text-emerald-400">relaydock guide</td>
+                    <td className="px-4 py-3 text-zinc-500">—</td>
+                    <td className="px-4 py-3">Displays step-by-step terminal setup instructions.</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-mono text-emerald-400">relaydock listen</td>
+                    <td className="px-4 py-3 text-zinc-500">—</td>
+                    <td className="px-4 py-3">Opens an authenticated SSE tunnel and forwards events locally.</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-mono text-zinc-200">--source &lt;token&gt;</td>
+                    <td className="px-4 py-3 text-amber-400">Yes</td>
+                    <td className="px-4 py-3">Inbound source token (<code className="text-zinc-400">src_...</code>) from your dashboard.</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-mono text-zinc-200">--forward &lt;url&gt;</td>
+                    <td className="px-4 py-3 text-amber-400">Yes</td>
+                    <td className="px-4 py-3">Local target URL (e.g., <code className="text-zinc-400">http://localhost:3000/api/webhooks</code>).</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-mono text-zinc-200">--api-key &lt;key&gt;</td>
+                    <td className="px-4 py-3 text-amber-400">Yes*</td>
+                    <td className="px-4 py-3">Project API key (or set <code className="text-zinc-400">RELAYDOCK_API_KEY</code> env var).</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-mono text-zinc-200">--url &lt;baseUrl&gt;</td>
+                    <td className="px-4 py-3 text-zinc-500">No</td>
+                    <td className="px-4 py-3">Custom API server URL (defaults to <code className="text-zinc-400">http://localhost:3001</code> or cloud).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* 8. HMAC VERIFICATION */}
+          <section id="hmac-verification" className="scroll-mt-24 space-y-5 border-t border-zinc-900 pt-12">
+            <p className="font-mono text-xs uppercase tracking-widest text-emerald-400">
+              // Cryptographic Authenticity
+            </p>
+            <h2 className="text-2xl font-bold text-white">Verifying Outbound HMAC-SHA256 Signatures</h2>
+            <p className="text-sm leading-relaxed text-zinc-400">
+              Every outbound request dispatched by RelayDock includes two security headers: <code className="font-mono text-xs text-zinc-200">X-RelayDock-Timestamp</code> and <code className="font-mono text-xs text-zinc-200">X-RelayDock-Signature</code> formatted as <code className="font-mono text-xs text-emerald-300">t=&lt;unix_seconds&gt;,v1=&lt;hex_hmac&gt;</code>.
+            </p>
+
+            <MultiModeCodeTabs
+              title="Signature Verification"
+              tabs={[
+                {
+                  id: "sdk",
+                  label: "Node SDK (Built-in)",
+                  language: "typescript",
+                  code: `import { RelayDock } from "@relaydock/node";
+
+// Recommended: constant-time verification + 5-minute replay tolerance built in
+const isValid = RelayDock.verifySignature({
+  rawBody, // raw unparsed string/Buffer body
+  signatureHeader: req.headers["x-relaydock-signature"] as string,
+  secret: process.env.RELAYDOCK_WEBHOOK_SECRET!,
+  toleranceSeconds: 300,
+});
+
+if (!isValid) {
+  return res.status(401).json({ error: "Invalid webhook signature" });
+}`,
+                },
+                {
+                  id: "api",
+                  label: "Manual Crypto (Node.js)",
+                  language: "typescript",
+                  code: `import crypto from "crypto";
+
+export function verifySignatureManual(
+  rawBody: string,
+  header: string,
+  secret: string
+): boolean {
+  const parts = Object.fromEntries(header.split(",").map((p) => p.split("=")));
+  const timestamp = Number(parts.t);
+  const sig = parts.v1;
+
+  if (!timestamp || !sig) return false;
+  if (Math.abs(Math.floor(Date.now() / 1000) - timestamp) > 300) return false;
+
+  const expected = crypto
+    .createHmac("sha256", secret)
+    .update(\`\${timestamp}.\${rawBody}\`)
+    .digest("hex");
+
+  return crypto.timingSafeEqual(
+    Buffer.from(sig, "hex"),
+    Buffer.from(expected, "hex")
+  );
+}`,
+                },
+                {
+                  id: "cli",
+                  label: "Signature Format",
+                  language: "http",
+                  code: `# Outbound HTTP Headers sent to your endpoint:
+POST /webhooks/relaydock HTTP/1.1
+Content-Type: application/json
+X-RelayDock-Event-Id: cmwl7egpj0001botwimtiiiju
+X-RelayDock-Delivery-Id: cmwl7egpk0003botw99182734
+X-RelayDock-Timestamp: 1795041200
+X-RelayDock-Signature: t=1795041200,v1=8f4e9c2b1a...`,
+                },
+              ]}
+            />
+          </section>
+
+          {/* 9. RETRIES & DLQ */}
+          <section id="retries-dlq" className="scroll-mt-24 space-y-4 border-t border-zinc-900 pt-12">
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-emerald-400">
+              <Repeat className="h-3.5 w-3.5" />
+              <span>// Fault Tolerance</span>
+            </div>
+            <h2 className="text-2xl font-bold text-white">Exponential Backoff & Dead Letter Queue</h2>
+            <p className="text-sm leading-relaxed text-zinc-400">
+              Any HTTP status outside <code className="font-mono text-xs text-zinc-200">200–299</code>, connection timeout, or socket error marks the attempt as failed and schedules a retry using exponential backoff with randomized jitter (<code className="font-mono text-xs text-zinc-200">baseDelay × 2^attempt + jitter</code>) to avoid thundering herds.
+            </p>
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 text-xs text-zinc-300">
+              Once an endpoint exhausts its configured <code className="font-mono text-emerald-300">maxRetries</code>, the delivery transitions to <code className="font-mono text-red-400">DLQ</code> (Dead Letter Queue) so you can inspect the exact response body and trigger a manual replay once your downstream service recovers.
+            </div>
+          </section>
+
+          {/* 10. CIRCUIT BREAKERS & SSRF */}
+          <section id="circuit-breakers-ssrf" className="scroll-mt-24 space-y-4 border-t border-zinc-900 pt-12">
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-emerald-400">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>// Defense in Depth</span>
+            </div>
+            <h2 className="text-2xl font-bold text-white">Circuit Breakers & SSRF Protection</h2>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
+                <h3 className="text-sm font-semibold text-white">Per-Endpoint Circuit Breaker</h3>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                  Tracks consecutive failures per endpoint: <strong className="text-emerald-400">CLOSED</strong> (normal traffic) → <strong className="text-red-400">OPEN</strong> (fast-fails/defers traffic after threshold breaches) → <strong className="text-amber-400">HALF_OPEN</strong> (sends a single probe request after cooldown to auto-heal).
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
+                <h3 className="text-sm font-semibold text-white">SSRF & DNS Rebinding Guard</h3>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                  Every outbound URL is validated and DNS-resolved prior to dispatch. Loopback (<code className="text-zinc-200">127.0.0.0/8</code>), RFC1918 private networks (<code className="text-zinc-200">10/8</code>, <code className="text-zinc-200">172.16/12</code>, <code className="text-zinc-200">192.168/16</code>), and link-local cloud metadata IPs (<code className="text-zinc-200">169.254.169.254</code>) are rejected immediately.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* 11. HTTP STATUS CODES */}
+          <section id="api-status-codes" className="scroll-mt-24 space-y-4 border-t border-zinc-900 pt-12 pb-16">
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-emerald-400">
+              <Layers className="h-3.5 w-3.5" />
+              <span>// Reference</span>
+            </div>
+            <h2 className="text-2xl font-bold text-white">API Status Codes</h2>
+
+            <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/30">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-zinc-800 bg-zinc-900/80 font-mono text-zinc-400">
+                  <tr>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Meaning</th>
+                    <th className="px-4 py-3">When It Occurs</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-800/80 text-zinc-300">
+                  <tr>
+                    <td className="px-4 py-3 font-mono text-emerald-400">200 / 202</td>
+                    <td className="px-4 py-3 font-medium">Accepted / OK</td>
+                    <td className="px-4 py-3 text-zinc-400">Event persisted & queued, or inbound payload captured.</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-mono text-amber-400">400 / 422</td>
+                    <td className="px-4 py-3 font-medium">Validation Error</td>
+                    <td className="px-4 py-3 text-zinc-400">Malformed JSON payload, invalid target URL, or SSRF block.</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-mono text-red-400">401 / 403</td>
+                    <td className="px-4 py-3 font-medium">Unauthorized</td>
+                    <td className="px-4 py-3 text-zinc-400">Missing/revoked API key or cross-project resource access.</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-mono text-amber-400">409</td>
+                    <td className="px-4 py-3 font-medium">Idempotency Conflict</td>
+                    <td className="px-4 py-3 text-zinc-400">Duplicate <code className="text-zinc-200">Idempotency-Key</code> already processed for this project.</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-mono text-red-400">429</td>
+                    <td className="px-4 py-3 font-medium">Rate Limited</td>
+                    <td className="px-4 py-3 text-zinc-400">Project ingestion rate limit exceeded; retry after backoff.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div className="flex items-center gap-2.5 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-xs text-amber-200/90">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+              <span>
+                Need to inspect live deliveries or replay failed payloads? Head to your{" "}
+                <Link href="/dashboard" className="font-semibold underline hover:text-white">
+                  RelayDock Dashboard
+                </Link>
+                .
+              </span>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  );
+}

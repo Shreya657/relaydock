@@ -124,10 +124,10 @@ const start = async () => {
     app.register(bulkReplayHandler)
     app.register(inboundRoutes);
 
-    await app.listen({
-      port: 3001,
-      host: "127.0.0.1",
-    });
+   await app.listen({
+  port: Number(process.env.PORT) || 3001,
+  host: "0.0.0.0",
+});
   } catch (error) {
     app.log.error(error);
     process.exit(1);

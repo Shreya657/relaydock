@@ -19,6 +19,7 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "clean": "rimraf dist",
+    "test": "vitest run",
     "test:manual": "tsx src/test.ts"
   },
   "devDependencies": {
@@ -26,6 +27,7 @@
     "rimraf": "^6.0.1",
     "tsup": "^8.3.5",
     "tsx": "^4.23.15",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "vitest": "^5.1.1"
   }
 }

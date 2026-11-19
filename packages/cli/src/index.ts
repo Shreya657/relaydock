@@ -172,7 +172,7 @@ async function streamSseEvents(params: {
   }
 }
 
-async function forwardToLocalhost(
+export async function forwardToLocalhost(
   event: InboundStreamPayload,
   forwardUrl: string,
   baseUrl: string,
@@ -272,4 +272,6 @@ program
       `          ${pc.green("relaydock listen --source src_xxxxxxxxxxxx --forward http://localhost:3000/api/webhooks --api-key rk_live_xxx")}\n`
     );
   });
-program.parse();
+if (process.env.VITEST !== "true") {
+  program.parse();
+}

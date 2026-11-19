@@ -44,3 +44,18 @@ jobs:
           BETTER_AUTH_URL: "http://localhost:3001"
           BETTER_AUTH_SECRET: "ci-build-secret-placeholder-32-chars"
           NEXT_PUBLIC_API_URL: "http://localhost:3001"
+
+  docker-build:
+    name: Verify Docker Images
+    needs: verify
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create placeholder .env for compose build
+        run: touch .env
+
+      - name: Build API, Worker, and Web Docker images
+        run: docker compose build

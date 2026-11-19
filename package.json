@@ -4,7 +4,7 @@
   "private": true,
   "description": "",
   "main": "index.js",
-"scripts": {
+  "scripts": {
     "test": "pnpm -r --if-present test",
     "build": "pnpm -r --if-present build",
     "dev:api": "pnpm --filter @relaydock/api dev",
@@ -23,5 +23,8 @@
   "type": "module",
   "dependencies": {
     "relaydock-node": "^1.0.0"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.1"
   }
 }

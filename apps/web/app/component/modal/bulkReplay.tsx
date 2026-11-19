@@ -6,7 +6,7 @@ import { RotateCcw, X, AlertTriangle, CheckCircle2 } from "lucide-react";
 
 interface EndpointOption {
   id: string;
-  name: string;
+  name?: string|null;
   isDisabled?: boolean;
 }
 

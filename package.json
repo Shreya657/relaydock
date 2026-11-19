@@ -4,8 +4,9 @@
   "private": true,
   "description": "",
   "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+"scripts": {
+    "test": "pnpm -r --if-present test",
+    "build": "pnpm -r --if-present build",
     "dev:api": "pnpm --filter @relaydock/api dev",
     "dev:worker": "pnpm --filter @relaydock/worker dev"
   },

@@ -72,7 +72,7 @@ app.route({
       const authRequest = new Request(url.toString(), {
         method: request.method,
         headers,
-        body,
+        body: body ?? null,
       });
 
       const response = await auth.handler(authRequest);

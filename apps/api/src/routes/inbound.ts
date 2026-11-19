@@ -284,7 +284,7 @@ export async function inboundRoutes(fastify: FastifyInstance) {
         data: {
           projectId,
           name: parsed.data.name,
-          description: parsed.data.description,
+          description: parsed.data.description ?? null,
           token,
         },
       });

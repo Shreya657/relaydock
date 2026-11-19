@@ -19,7 +19,7 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "clean": "rimraf dist",
-    "test": "tsx src/test.ts"
+    "test:manual": "tsx src/test.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

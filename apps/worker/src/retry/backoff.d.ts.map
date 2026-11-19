@@ -1,0 +1,1 @@
+{"version":3,"file":"backoff.d.ts","sourceRoot":"","sources":["backoff.ts"],"names":[],"mappings":"AAAA,MAAM,WAAW,aAAa;IAC5B,WAAW,CAAC,EAAE,MAAM,CAAC;IACrB,UAAU,CAAC,EAAE,MAAM,CAAC;CACrB;AAED,wBAAgB,sBAAsB,CACpC,SAAS,EAAE,MAAM,EACjB,MAAM,GAAE,aAAkB,GACzB,IAAI,CAaN"}

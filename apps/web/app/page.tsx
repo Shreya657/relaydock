@@ -35,7 +35,7 @@ export default function Home() {
           {/* Status Pill */}
           <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/80 px-3.5 py-1 font-mono text-[11px] text-zinc-400">
             <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            <span>v1.0 • Outbound Delivery + Local CLI Tunnel</span>
+            <span>Outbound Delivery + Local CLI Tunnel</span>
           </div>
 
           <HeroTitle/>
@@ -99,7 +99,7 @@ export default function Home() {
           {/* Quick Install Strip */}
           <div className="mt-6 inline-flex items-center gap-2 rounded-lg border border-zinc-800/80 bg-zinc-900/50 px-3.5 py-1.5 font-mono text-[11px] text-zinc-400">
             <Terminal className="h-3.5 w-3.5 text-emerald-400" />
-            <span>npm i @relaydock/node @relaydock/cli</span>
+            <span>npm i relaydock-node relaydock</span>
           </div>
 
           {/* Terminal Preview Card */}
@@ -121,7 +121,7 @@ export default function Home() {
             <Link href="/dashboard" className="hover:text-zinc-300">
               Dashboard
             </Link>
-            <a href="https://github.com/Shreya657" target="_blank" rel="noreferrer" className="hover:text-zinc-300">
+            <a href="https://github.com/Shreya657/relaydock" target="_blank" rel="noreferrer" className="hover:text-zinc-300">
               GitHub
             </a>
           </div>

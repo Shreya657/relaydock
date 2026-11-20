@@ -5,6 +5,7 @@ import { Radio, BookOpen, ArrowRight  } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { UserButton } from "../userButton";
 import { LuGithub } from 'react-icons/lu';   
+import { RelayDockLogo } from "../logo";
 
 export function Navbar() {
   const { data: session, isPending } = authClient.useSession();
@@ -13,14 +14,15 @@ export function Navbar() {
     <header className="sticky top-0 z-50 border-b border-zinc-900/90 bg-zinc-950/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         {/* Brand */}
-        <Link href="/" className="flex items-center gap-2.5 group">
+        {/* <Link href="/" className="flex items-center gap-2.5 group">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 transition group-hover:border-emerald-400/60">
             <Radio className="h-4 w-4" />
           </div>
           <span className="font-mono text-base font-bold tracking-tight text-zinc-100">
             RelayDock
           </span>
-        </Link>
+        </Link> */}
+        <RelayDockLogo/>
 
         {/* Center Links */}
         <nav className="hidden items-center gap-7 text-xs font-medium text-zinc-400 md:flex">

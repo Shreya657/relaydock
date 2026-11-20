@@ -15,6 +15,7 @@ import {
   ChevronRight,
   Radio
 } from "lucide-react";
+import { RelayDockLogo } from "../logo";
 
 const navigation = [
   { name: "Overview", href: "/dashboard", icon: LayoutDashboard },
@@ -50,7 +51,7 @@ export function Sidebar() {
       </button>
 
       {/* Brand Header */}
-      <div className={cn("flex items-center gap-2 pb-6", collapsed ? "justify-center px-0" : "px-3")}>
+      {/* <div className={cn("flex items-center gap-2 pb-6", collapsed ? "justify-center px-0" : "px-3")}>
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
           <Zap className="h-4 w-4" />
         </div>
@@ -59,7 +60,12 @@ export function Sidebar() {
             RelayDock
           </span>
         )}
-      </div>
+      </div> */}
+<Link href="/">
+      <div className={cn("flex items-center pb-6", collapsed ? "justify-center px-0" : "px-3")}>
+  <RelayDockLogo collapsed={collapsed} />
+</div>
+</Link>
 
       {/* Scrollable Navigation Area */}
       <nav className="flex-1 space-y-1 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-zinc-800 scrollbar-track-transparent">

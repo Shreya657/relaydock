@@ -13,7 +13,7 @@ export default function DashboardLayout({
 }) {
   return (
     <ProjectProvider>
-      <div className="flex min-h-screen bg-zinc-950 text-zinc-100">
+      <div className="flex h-screen overflow-hidden bg-zinc-950 text-zinc-100">
         <Sidebar />
         <div className="flex flex-1 flex-col overflow-hidden">
           <Header />

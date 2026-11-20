@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { MultiModeCodeTabs, SingleCodeBlock } from "../component/docs/codeTabs";
 import { DocsSidebar } from "../component/docs/docSidebar";
+import { RelayDockLogo } from "../component/logo";
 
 
 export default function DocsPage() {
@@ -24,14 +25,7 @@ export default function DocsPage() {
       <header className="sticky top-0 z-40 border-b border-zinc-900 bg-zinc-950/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-                <Radio className="h-4 w-4" />
-              </div>
-              <span className="font-mono text-base font-bold tracking-tight text-white">
-                RelayDock
-              </span>
-            </Link>
+             <RelayDockLogo/>
             <span className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-emerald-400">
              Docs
             </span>
@@ -86,7 +80,7 @@ export default function DocsPage() {
                   Guaranteed Event Delivery
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-                  Publish events once via REST API or <code className="text-zinc-200">@relaydock/node</code>. RelayDock fans out signed deliveries to subscribed customer URLs with exponential backoff retries, Dead Letter Queues (DLQ), SSRF IP validation, and circuit breakers.
+                  Publish events once via REST API or <code className="text-zinc-200">relaydock-node</code>. RelayDock fans out signed deliveries to subscribed customer URLs with exponential backoff retries, Dead Letter Queues (DLQ), SSRF IP validation, and circuit breakers.
                 </p>
               </div>
 
@@ -98,7 +92,7 @@ export default function DocsPage() {
                   Permanent URLs + Localhost SSE
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-                  Generate permanent public ingress URLs (<code className="text-zinc-200">/in/:sourceToken</code>) for Stripe, Razorpay, or GitHub. Every payload is stored in Postgres and streamed in real time to <code className="text-zinc-200">localhost</code> via <code className="text-zinc-200">@relaydock/cli</code> with 1-click dashboard replay.
+                  Generate permanent public ingress URLs (<code className="text-zinc-200">/in/:sourceToken</code>) for Stripe, Razorpay, or GitHub. Every payload is stored in Postgres and streamed in real time to <code className="text-zinc-200">localhost</code> via <code className="text-zinc-200">relaydock-cli</code> with 1-click dashboard replay.
                 </p>
               </div>
             </div>
@@ -197,9 +191,9 @@ curl -X GET "$RELAYDOCK_URL/v1/endpoints" \\
                   label: "Node SDK",
                   language: "typescript",
                   code: `// 1. Install the official SDK
-// npm install @relaydock/node
+// npm install relaydock-node
 
-import { RelayDock } from "@relaydock/node";
+import { RelayDock } from "relaydock-node";
 
 const relaydock = new RelayDock({
   apiKey: process.env.RELAYDOCK_API_KEY!,
@@ -211,7 +205,7 @@ const relaydock = new RelayDock({
                   label: "CLI Tunnel",
                   language: "bash",
                   code: `# 1. Install the CLI globally (or run with npx)
-npm install -g @relaydock/cli
+npm install -g relaydock
 
 # 2. Print interactive setup instructions
 relaydock guide
@@ -285,7 +279,7 @@ Idempotency-Key: evt_order_2026_00192`}
                   id: "sdk",
                   label: "Node SDK",
                   language: "typescript",
-                  code: `import { RelayDock } from "@relaydock/node";
+                  code: `import { RelayDock } from "relaydock-node";
 
 const relaydock = new RelayDock({
   apiKey: process.env.RELAYDOCK_API_KEY!,
@@ -404,7 +398,7 @@ export async function POST(req: NextRequest) {
           {/* 7. CLI COMMAND REFERENCE */}
           <section id="cli-reference" className="scroll-mt-24 space-y-4 border-t border-zinc-900 pt-12">
             <p className="font-mono text-xs uppercase tracking-widest text-emerald-400">
-              // @relaydock/cli
+              // relaydock
             </p>
             <h2 className="text-2xl font-bold text-white">CLI Command Reference</h2>
 
@@ -470,7 +464,7 @@ export async function POST(req: NextRequest) {
                   id: "sdk",
                   label: "Node SDK (Built-in)",
                   language: "typescript",
-                  code: `import { RelayDock } from "@relaydock/node";
+                  code: `import { RelayDock } from "relaydock-node";
 
 // Recommended: constant-time verification + 5-minute replay tolerance built in
 const isValid = RelayDock.verifySignature({

@@ -4,7 +4,12 @@ import { prisma } from "@relaydock/db";
 
 
 export async function manualReplayRoutes(fastify: FastifyInstance) {
-fastify.post("/v1/deliveries/:id/replay", { preHandler: authenticate }, async (request, reply) => {
+fastify.post("/v1/deliveries/:id/replay", { preHandler: authenticate, config: {
+      rateLimit: {
+        max: 10,
+        timeWindow: "1 minute",
+      },
+    }, }, async (request, reply) => {
   const { id } = request.params as { id: string };
 
   const delivery = await prisma.delivery.findFirst({

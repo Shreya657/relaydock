@@ -15,9 +15,11 @@ import { sendTestRoutes } from "./routes/sendTest.js";
 import { rollSecretRoutes } from "./routes/rollSecret.js";
 import { bulkReplayHandler } from "./routes/bulkReplay.js";
 import { inboundRoutes } from "./routes/inbound.js";
+import rateLimit from "@fastify/rate-limit";
 
 const app = Fastify({
   logger: true,
+  trustProxy: true,
 });
 
 // Configure CORS for Next.js frontend
@@ -108,6 +110,24 @@ app.get(
     };
   }
 );
+
+
+
+await app.register(rateLimit, {
+  global: true,
+  max: 120, // 120 requests per minute per IP/key by default
+  timeWindow: "1 minute",
+  keyGenerator: (req) => {
+    // Rate-limit by API key if present, otherwise by client IP
+    return req.authSession?.user?.id ||
+      req.headers.authorization ||
+      req.ip
+  },
+  errorResponseBuilder: (_req, context) => ({
+    success: false,
+    error: `Rate limit exceeded. Try again in ${Math.ceil(context.ttl / 1000)}s.`,
+  }),
+});
 
 const start = async () => {
   try {

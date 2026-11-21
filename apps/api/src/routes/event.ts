@@ -12,7 +12,11 @@ export async function eventRoutes(fastify: FastifyInstance) {
 
 fastify.post(
   "/v1/events",
-  { preHandler: authenticateApiKey },
+  { preHandler: authenticateApiKey,config: {
+      rateLimit: {
+        max: 60,
+        timeWindow: "1 minute",
+      },}, },
   async (request, reply) => {
     const project = request.project!;
     const body = ingestEventSchema.parse(request.body);

@@ -59,7 +59,12 @@ export async function inboundRoutes(fastify: FastifyInstance) {
       done(null, typeof body === "string" ? body : "");
     });
 
-    scope.all("/in/:token", async (request, reply) => {
+    scope.all("/in/:token",{config: {
+      rateLimit: {
+        max: 100,
+        timeWindow: "1 minute",
+      },
+    },}, async (request, reply) => {
       const { token } = request.params as { token: string };
 
       const source = await prisma.inboundSource.findUnique({
@@ -123,7 +128,7 @@ export async function inboundRoutes(fastify: FastifyInstance) {
 
   //  REAL-TIME SSE TUNNEL STREAM FOR CLI: GET 
 // REAL-TIME SSE TUNNEL STREAM FOR CLI: GET /v1/inbound/listen/:token
-  fastify.get("/v1/inbound/listen/:token", async (request, reply) => {
+  fastify.get("/v1/inbound/listen/:token",{config: { rateLimit: false }}, async (request, reply) => {
     const { token } = request.params as { token: string };
     const auth = await resolveAuthScope(request);
 
@@ -329,7 +334,12 @@ export async function inboundRoutes(fastify: FastifyInstance) {
 // Replay a captured event straight down to any connected CLI listener
   fastify.post(
     "/v1/inbound/events/:eventId/replay",
-    { preHandler: authenticate },
+    { preHandler: authenticate,config: {
+  rateLimit: {
+    max: 15,
+    timeWindow: "1 minute",
+  },
+}, },
     async (request, reply) => {
       const { eventId } = request.params as { eventId: string };
 

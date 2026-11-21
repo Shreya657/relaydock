@@ -8,7 +8,12 @@ import { isEventSubscribed } from "../utils/eventMatcher.js";
 export async function sendTestRoutes(fastify: FastifyInstance) {
 fastify.post(
   "/v1/projects/:projectId/test-event",
-  { preHandler: authenticate },
+  { preHandler: authenticate,config: {
+      rateLimit: {
+        max: 10,
+        timeWindow: "1 minute",
+      },
+    }, },
   async (request, reply) => {
     const { projectId } = request.params as { projectId: string };
     const parsed = sendTestEventSchema.safeParse(request.body);

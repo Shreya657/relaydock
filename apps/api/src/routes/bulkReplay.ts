@@ -11,7 +11,12 @@ const bulkReplaySchema = z.object({
 export async function bulkReplayHandler(fastify:FastifyInstance) {
 fastify.post(
   "/v1/projects/:projectId/deliveries/bulk-replay",
-  { preHandler: authenticate },
+  { preHandler: authenticate,config: {
+      rateLimit: {
+        max: 3,
+        timeWindow: "1 minute",
+      },
+    }, },
   async (request, reply) => {
     const { projectId } = request.params as { projectId: string };
 

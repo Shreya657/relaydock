@@ -5,7 +5,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-"test": "vitest run",
+    "test": "vitest run",
     "test:watch": "vitest",
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts"
@@ -16,6 +16,7 @@
   "type": "module",
   "dependencies": {
     "@fastify/cors": "^11.4.0",
+    "@fastify/rate-limit": "^11.3.0",
     "@relaydock/auth": "workspace:*",
     "@relaydock/db": "workspace:*",
     "better-auth": "^1.7.14",

@@ -38,7 +38,7 @@ program
   .option(
     "-u, --url <apiUrl>",
     "RelayDock API base URL",
-    process.env.RELAYDOCK_API_URL || "http://localhost:4000"
+    process.env.RELAYDOCK_API_URL || "http://localhost:3001"
   )
   .action(async (opts) => {
     const { source, forward, apiKey, url } = opts as {

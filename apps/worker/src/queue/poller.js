@@ -68,6 +68,9 @@ export async function claimDueDeliveries(batchSize = 10) {
             attemptsCount: j.attemptsCount,
             maxAttempts: j.maxAttempts,
         }));
+    }, {
+        maxWait: 15000, // Wait up to 15s for Neon compute wake-up / pool connection
+        timeout: 15000, // Allow 15s for the transaction to complete
     });
 }
 //# sourceMappingURL=poller.js.map

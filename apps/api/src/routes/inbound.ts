@@ -21,7 +21,7 @@ const ackForwardSchema = z.object({
 });
 
 // authenticate CLI via Bearer API key OR dashboard session
-async function resolveAuthScope(
+export async function resolveAuthScope(
   request: any
 ): Promise<{ userId: string; projectId?: string } | null> {
   if (request.authSession?.user?.id) {
@@ -347,6 +347,135 @@ export async function inboundRoutes(fastify: FastifyInstance) {
         where: {
           id: eventId,
           source: { project: { userId: request.authSession!.user.id } },
+        },
+        include: {
+          source: { select: { token: true } },
+        },
+      });
+
+      if (!event) {
+        return reply.status(404).send({ error: "Inbound event not found" });
+      }
+
+      if (event.forwardedCount >= 50) {
+        return reply.status(429).send({
+          error: "Replay Limit Reached",
+          message: "Maximum 50 replays per captured event.",
+        });
+      }
+
+      const listenerCount = inboundBus.listenerCount(`source:${event.source.token}`);
+
+      if (listenerCount === 0) {
+        return reply.status(409).send({
+          error: "No Active CLI Listener",
+          message: "Start `relaydock listen` in your terminal before replaying events.",
+        });
+      }
+
+      inboundBus.publish(event.source.token, {
+        id: event.id,
+        sourceId: event.sourceId,
+        sourceToken: event.source.token,
+        method: event.method,
+        headers: (event.headers as Record<string, string | string[] | undefined>) ?? {},
+        query: (event.query as Record<string, unknown>) ?? null,
+        rawBody: event.rawBody,
+        contentType: event.contentType,
+        createdAt: event.createdAt.toISOString(),
+        isReplay: true,
+      });
+
+      return reply.status(200).send({
+        success: true,
+        message: `Replayed event to ${listenerCount} connected CLI listener(s).`,
+      });
+    }
+  );
+
+
+
+  // MCP / API-KEY SCOPED INBOUND ROUTES
+  fastify.get("/v1/mcp/inbound-sources", async (request, reply) => {
+    const auth = await resolveAuthScope(request);
+    if (!auth?.projectId) {
+      return reply.status(401).send({
+        error: "Unauthorized",
+        message: "Valid project API key (Bearer rd_live_...) required",
+      });
+    }
+
+    const sources = await prisma.inboundSource.findMany({
+      where: { projectId: auth.projectId },
+      orderBy: { createdAt: "desc" },
+      include: {
+        _count: { select: { events: true } },
+      },
+    });
+
+    return reply.status(200).send({ success: true, data: sources });
+  });
+
+  fastify.get("/v1/mcp/inbound-sources/:sourceId/events", async (request, reply) => {
+    const auth = await resolveAuthScope(request);
+    if (!auth?.projectId) {
+      return reply.status(401).send({
+        error: "Unauthorized",
+        message: "Valid project API key (Bearer rd_live_...) required",
+      });
+    }
+
+    const { sourceId } = request.params as { sourceId: string };
+
+    const source = await prisma.inboundSource.findFirst({
+      where: {
+        id: sourceId,
+        projectId: auth.projectId,
+      },
+      select: { id: true },
+    });
+    if (!source) return reply.status(404).send({ error: "Inbound source not found" });
+
+    const events = await prisma.inboundEvent.findMany({
+      where: { sourceId },
+      orderBy: { createdAt: "desc" },
+      take: 25,
+      include: {
+        attempts: {
+          orderBy: { createdAt: "desc" },
+          take: 10,
+        },
+      },
+    });
+
+    return reply.status(200).send({ success: true, data: events });
+  });
+
+  fastify.post(
+    "/v1/mcp/inbound/events/:eventId/replay",
+    {
+      config: {
+        rateLimit: {
+          max: 15,
+          timeWindow: "1 minute",
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = await resolveAuthScope(request);
+      if (!auth?.projectId) {
+        return reply.status(401).send({
+          error: "Unauthorized",
+          message: "Valid project API key (Bearer rd_live_...) required",
+        });
+      }
+
+      const { eventId } = request.params as { eventId: string };
+
+      const event = await prisma.inboundEvent.findFirst({
+        where: {
+          id: eventId,
+          source: { projectId: auth.projectId },
         },
         include: {
           source: { select: { token: true } },

@@ -3,13 +3,15 @@ import { prisma } from "@relaydock/db";
 import { authenticate } from "../middleware/authenticate.js";
 import { createEndpointSchema, endpointParamsSchema, updateEndpointSchema } from "../schemas/endpoint.schema.js";
 import { generateEndpointSecret } from "../utils/crypto.js";
+import { resolveAuthScope } from "./inbound.js";
 
 
 export async function endpointRoutes(fastify: FastifyInstance) {
-  fastify.addHook("preHandler", authenticate);
+  await fastify.register(async function sessionEndpointRoutes(scope) {
+    scope.addHook("preHandler", authenticate);
 
   // register a new endpoint for a proj
-  fastify.post("/v1/projects/:projectId/endpoints", async (request, reply) => {
+  scope.post("/v1/projects/:projectId/endpoints", async (request, reply) => {
     const userId = request.authSession!.user.id;
     const { projectId } = endpointParamsSchema.parse(request.params);
     const body = createEndpointSchema.parse(request.body);
@@ -46,7 +48,7 @@ export async function endpointRoutes(fastify: FastifyInstance) {
   });
 
   // get all Endpoints for a proj
-  fastify.get("/v1/projects/:projectId/endpoints", async (request, reply) => {
+  scope.get("/v1/projects/:projectId/endpoints", async (request, reply) => {
     const userId = request.authSession!.user.id;
     const { projectId } = endpointParamsSchema.parse(request.params);
 
@@ -78,7 +80,7 @@ export async function endpointRoutes(fastify: FastifyInstance) {
   });
 
   // get endpoint by id
-  fastify.get("/v1/projects/:projectId/endpoints/:endpointId", async (request, reply) => {
+  scope.get("/v1/projects/:projectId/endpoints/:endpointId", async (request, reply) => {
     const userId = request.authSession!.user.id;
     const { projectId, endpointId } = endpointParamsSchema.parse(request.params);
 
@@ -109,7 +111,7 @@ export async function endpointRoutes(fastify: FastifyInstance) {
   });
 
   // update endpoint
-  fastify.patch("/v1/projects/:projectId/endpoints/:endpointId", async (request, reply) => {
+  scope.patch("/v1/projects/:projectId/endpoints/:endpointId", async (request, reply) => {
     const userId = request.authSession!.user.id;
     const { projectId, endpointId } = endpointParamsSchema.parse(request.params);
     const body = updateEndpointSchema.parse(request.body);
@@ -147,7 +149,7 @@ export async function endpointRoutes(fastify: FastifyInstance) {
   });
 
   // Delete an Endpoint
-  fastify.delete("/v1/projects/:projectId/endpoints/:endpointId", async (request, reply) => {
+  scope.delete("/v1/projects/:projectId/endpoints/:endpointId", async (request, reply) => {
     const userId = request.authSession!.user.id;
     const { projectId, endpointId } = endpointParamsSchema.parse(request.params);
 
@@ -174,5 +176,54 @@ export async function endpointRoutes(fastify: FastifyInstance) {
       success: true,
       message: "Endpoint deleted successfully",
     });
+  });
+})
+
+
+//mcp scoped routes for endpoints (no auth session required, but requires valid project API key)
+fastify.get("/v1/endpoints", async (request, reply) => {
+    const auth = await resolveAuthScope(request);
+    if (!auth?.projectId) {
+      return reply.status(401).send({
+        error: "Unauthorized",
+        message: "Valid project API key (Bearer rd_live_...) required",
+      });
+    }
+
+    const endpoints = await prisma.endpoint.findMany({
+      where: { projectId: auth.projectId },
+      orderBy: { createdAt: "desc" },
+      include: {
+        _count: { select: { deliveries: true } },
+      },
+    });
+
+    return reply.send({ success: true, data: endpoints });
+  });
+
+  fastify.post("/v1/endpoints", async (request, reply) => {
+    const auth = await resolveAuthScope(request);
+    if (!auth?.projectId) {
+      return reply.status(401).send({
+        error: "Unauthorized",
+        message: "Valid project API key (Bearer rd_live_...) required",
+      });
+    }
+
+    const body = createEndpointSchema.parse(request.body);
+    const secret = generateEndpointSecret();
+
+    const endpoint = await prisma.endpoint.create({
+      data: {
+        name: body.name,
+        url: body.url,
+        secret,
+        eventsFilter: body.eventsFilter,
+        projectId: auth.projectId,
+        ...(body.description ? { description: body.description } : {}),
+      },
+    });
+
+    return reply.status(201).send({ success: true, data: endpoint });
   });
 }

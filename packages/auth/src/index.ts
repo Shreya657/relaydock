@@ -41,6 +41,7 @@ export const auth = betterAuth({
     "http://localhost:3000",
     "http://localhost:9000",
     "http://localhost:9001",
+    ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : []),
   ],
 
   emailAndPassword: {

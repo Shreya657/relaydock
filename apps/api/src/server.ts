@@ -22,9 +22,15 @@ const app = Fastify({
   trustProxy: true,
 });
 
-// Configure CORS for Next.js frontend
+const allowedOrigins = [
+  "http://localhost:3000",
+  "http://localhost:9000",
+  ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : []),
+];
+
+// Configure CORS 
 await app.register(cors, {
-  origin: ["http://localhost:3000", "http://localhost:9000"],
+  origin: allowedOrigins,
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization", "Cookie"],
@@ -60,7 +66,7 @@ app.route({
     try {
       const url = new URL(
         request.url,
-        `http://${request.headers.host || "localhost:3001"}`
+       `${request.protocol}://${request.headers.host || "localhost:3001"}`
       );
 
       const headers = fromNodeHeaders(request.headers);

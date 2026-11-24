@@ -4,7 +4,10 @@ const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
 export const authClient = createAuthClient({
-  baseURL: `${API_URL}/api/auth`,
+ baseURL:
+    typeof window !== "undefined"
+      ? `${window.location.origin}/api/auth`
+      : "http://localhost:3000/api/auth",
   fetchOptions: {
     credentials: "include",
   },

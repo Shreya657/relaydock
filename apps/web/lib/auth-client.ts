@@ -9,9 +9,9 @@ export const authClient = createAuthClient({
 //       ? `${window.location.origin}/api/auth`
 //       : "http://localhost:3000/api/auth",
 baseURL: `${API_URL}/api/auth`,
-  fetchOptions: {
-    credentials: "include",
-  },
+  // fetchOptions: {
+  //   credentials: "include",
+  // },
 });
 
 export const { signIn, signUp, useSession, signOut } = authClient;

@@ -33,6 +33,35 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
+useEffect(() => {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+    if (!apiUrl || typeof window === "undefined") return;
+
+    const originalFetch = window.fetch;
+    window.fetch = (input, init) => {
+      const url =
+        typeof input === "string"
+          ? input
+          : input instanceof URL
+          ? input.toString()
+          : input.url;
+
+      if (url.startsWith(apiUrl)) {
+        return originalFetch(url.replace(apiUrl, ""), {
+          ...init,
+          credentials: "include",
+        });
+      }
+      return originalFetch(input, init);
+    };
+
+    return () => {
+      window.fetch = originalFetch;
+    };
+  }, []);
+
+
+
   const fetchProjects = async () => {
     if (!session) return;
     try {

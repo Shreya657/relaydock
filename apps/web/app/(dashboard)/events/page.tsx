@@ -13,6 +13,7 @@ import {
   Clock,
   RotateCcw,
   ChevronRight,
+  ChevronLeft,
   X,
   Copy,
   Check,
@@ -103,16 +104,21 @@ const STATUS_FILTERS: Array<"ALL" | DeliveryStatus> = [
   "FAILED",
 ];
 
+const PAGE_LIMIT = 15;
+
 export default function EventsPage() {
   const { activeProject, loading: projectLoading } = useProject();
   const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
-  // Stream State
+  // Stream & Pagination State
   const [events, setEvents] = useState<EventListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchEventType, setSearchEventType] = useState("");
   const [statusFilter, setStatusFilter] = useState<"ALL" | DeliveryStatus>("ALL");
   const [autoRefresh, setAutoRefresh] = useState(false);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalEvents, setTotalEvents] = useState(0);
 
   // Slide-Over Inspector State
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
@@ -123,31 +129,37 @@ export default function EventsPage() {
   const [copiedPayload, setCopiedPayload] = useState(false);
 
   const [isTestModalOpen, setIsTestModalOpen] = useState(false);
-const [endpoints, setEndpoints] = useState<EndpointOption[]>([]);
+  const [endpoints, setEndpoints] = useState<EndpointOption[]>([]);
+  const [isBulkReplayOpen, setIsBulkReplayOpen] = useState(false);
 
-const [isBulkReplayOpen, setIsBulkReplayOpen] = useState(false);
+  // Reset to page 1 when project or filters change
+  useEffect(() => {
+    setPage(1);
+  }, [activeProject?.id, searchEventType, statusFilter]);
 
-useEffect(() => {
-  if (!activeProject) {
-    setEndpoints([]);
-    return;
-  }
-  fetch(`${apiBase}/v1/projects/${activeProject.id}/endpoints`, {
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-  })
-    .then((res) => (res.ok ? res.json() : null))
-    .then((body) => {
-      if (body?.data) setEndpoints(body.data);
+  useEffect(() => {
+    if (!activeProject) {
+      setEndpoints([]);
+      return;
+    }
+    fetch(`${apiBase}/v1/projects/${activeProject.id}/endpoints`, {
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
     })
-    .catch(() => {});
-}, [activeProject, apiBase]);
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body) => {
+        if (body?.data) setEndpoints(body.data);
+      })
+      .catch(() => {});
+  }, [activeProject, apiBase]);
 
   // Fetch Event Stream
   const fetchEvents = useCallback(
     async (silent = false) => {
       if (!activeProject) {
         setEvents([]);
+        setTotalPages(1);
+        setTotalEvents(0);
         setLoading(false);
         return;
       }
@@ -155,6 +167,8 @@ useEffect(() => {
       try {
         if (!silent) setLoading(true);
         const params = new URLSearchParams();
+        params.set("page", String(page));
+        params.set("limit", String(PAGE_LIMIT));
         if (searchEventType.trim()) params.set("eventType", searchEventType.trim());
         if (statusFilter !== "ALL") params.set("status", statusFilter);
 
@@ -169,6 +183,8 @@ useEffect(() => {
         if (res.ok) {
           const body = await res.json();
           setEvents(body.data || []);
+          setTotalPages(body.pagination?.totalPages || 1);
+          setTotalEvents(body.pagination?.total ?? (body.data?.length || 0));
         }
       } catch (err) {
         console.error("Failed to fetch events", err);
@@ -176,7 +192,7 @@ useEffect(() => {
         if (!silent) setLoading(false);
       }
     },
-    [activeProject, apiBase, searchEventType, statusFilter]
+    [activeProject, apiBase, page, searchEventType, statusFilter]
   );
 
   useEffect(() => {
@@ -185,18 +201,6 @@ useEffect(() => {
     }, 200);
     return () => clearTimeout(timer);
   }, [fetchEvents]);
-
-  // Optional 5s Live Polling
-  useEffect(() => {
-    if (!autoRefresh || !activeProject) return;
-    const interval = setInterval(() => {
-      fetchEvents(true);
-      if (selectedEventId) {
-        fetchEventDetail(selectedEventId, true);
-      }
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [autoRefresh, activeProject, fetchEvents, selectedEventId]);
 
   // Fetch Single Event + Deliveries + Attempts for Inspector
   const fetchEventDetail = useCallback(
@@ -223,6 +227,18 @@ useEffect(() => {
     },
     [activeProject, apiBase]
   );
+
+  // Optional 5s Live Polling
+  useEffect(() => {
+    if (!autoRefresh || !activeProject) return;
+    const interval = setInterval(() => {
+      fetchEvents(true);
+      if (selectedEventId) {
+        fetchEventDetail(selectedEventId, true);
+      }
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [autoRefresh, activeProject, fetchEvents, selectedEventId, fetchEventDetail]);
 
   const openInspector = (eventId: string) => {
     setSelectedEventId(eventId);
@@ -374,7 +390,7 @@ useEffect(() => {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white">
-            Events & Delivery Logs
+            Events &amp; Delivery Logs
           </h1>
           <p className="text-xs text-zinc-400">
             Inspect webhook payloads, HTTP attempt logs, and replay failed deliveries for{" "}
@@ -382,26 +398,28 @@ useEffect(() => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
-  size="sm"
-  onClick={() => setIsTestModalOpen(true)}
-  disabled={!activeProject}
-  className="h-8 gap-1.5 bg-emerald-500 text-xs font-semibold text-black hover:bg-emerald-400"
->
-  <Send className="h-3.5 w-3.5" />
-  Send Test Event
-</Button>
+            size="sm"
+            onClick={() => setIsTestModalOpen(true)}
+            disabled={!activeProject}
+            className="h-8 gap-1.5 bg-emerald-500 text-xs font-semibold text-black hover:bg-emerald-400"
+          >
+            <Send className="h-3.5 w-3.5" />
+            Send Test Event
+          </Button>
 
-<Button
-  variant="outline"
-  onClick={() => setIsBulkReplayOpen(true)}
-  disabled={!activeProject}
-  className="gap-2 border-amber-500/30 bg-amber-500/10 text-xs font-semibold text-amber-400 hover:bg-amber-500/20"
->
-  <RotateCcw className="h-3.5 w-3.5" />
-  Replay Failed
-</Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsBulkReplayOpen(true)}
+            disabled={!activeProject}
+            className="h-8 gap-2 border-amber-500/30 bg-amber-500/10 text-xs font-semibold text-amber-400 hover:bg-amber-500/20"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Replay Failed
+          </Button>
+
           <Button
             variant="outline"
             size="sm"
@@ -492,7 +510,7 @@ useEffect(() => {
           </p>
         </div>
       ) : (
-        /* Event Stream Table */
+        /* Event Stream Table + Pagination Footer */
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 overflow-hidden">
           <div className="grid grid-cols-12 border-b border-zinc-800 bg-zinc-950/60 px-4 py-3 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
             <div className="col-span-4">Event Type</div>
@@ -510,9 +528,7 @@ useEffect(() => {
                   type="button"
                   onClick={() => openInspector(evt.id)}
                   className={`grid w-full grid-cols-12 items-center px-4 py-3.5 text-left text-xs transition ${
-                    isSelected
-                      ? "bg-emerald-500/10"
-                      : "hover:bg-zinc-900/80"
+                    isSelected ? "bg-emerald-500/10" : "hover:bg-zinc-900/80"
                   }`}
                 >
                   {/* Event Type */}
@@ -546,6 +562,39 @@ useEffect(() => {
                 </button>
               );
             })}
+          </div>
+
+          {/* Pagination Controls */}
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-zinc-800 bg-zinc-950/60 px-4 py-3 text-xs text-zinc-400 sm:flex-row">
+            <span>
+              Page <strong className="text-zinc-200">{page}</strong> of{" "}
+              <strong className="text-zinc-200">{totalPages}</strong>{" "}
+              <span className="text-zinc-500">({totalEvents} total events)</span>
+            </span>
+
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page <= 1 || loading}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="h-7 gap-1 border-zinc-800 bg-zinc-900/60 px-2.5 text-[11px] text-zinc-300 hover:bg-zinc-800 disabled:opacity-40"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+                Prev
+              </Button>
+
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page >= totalPages || loading}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="h-7 gap-1 border-zinc-800 bg-zinc-900/60 px-2.5 text-[11px] text-zinc-300 hover:bg-zinc-800 disabled:opacity-40"
+              >
+                Next
+                <ChevronRight className="h-3.5 w-3.5" />
+              </Button>
+            </div>
           </div>
         </div>
       )}
@@ -584,7 +633,7 @@ useEffect(() => {
             <div className="flex-1 overflow-y-auto p-6 space-y-6">
               {inspectorLoading || !inspectedEvent ? (
                 <div className="flex h-48 items-center justify-center text-xs text-zinc-500">
-                  Loading event payload & attempt logs...
+                  Loading event payload &amp; attempt logs...
                 </div>
               ) : (
                 <>
@@ -823,24 +872,29 @@ useEffect(() => {
           </div>
         </div>
       )}
+
       {activeProject && (
-  <SendTestEventModal
-    open={isTestModalOpen}
-    onOpenChange={setIsTestModalOpen}
-    projectId={activeProject.id}
-    endpoints={endpoints}
-    onSuccess={() => fetchEvents()}
-  />
-)}
-{activeProject && (
-  <BulkReplayModal
-    open={isBulkReplayOpen}
-    onOpenChange={setIsBulkReplayOpen}
-    projectId={activeProject.id}
-    endpoints={endpoints}
-    onSuccess={() => fetchEvents()}
-  />
-)}
+        <SendTestEventModal
+          open={isTestModalOpen}
+          onOpenChange={setIsTestModalOpen}
+          projectId={activeProject.id}
+          endpoints={endpoints}
+          onSuccess={() => {
+            setPage(1);
+            fetchEvents();
+          }}
+        />
+      )}
+
+      {activeProject && (
+        <BulkReplayModal
+          open={isBulkReplayOpen}
+          onOpenChange={setIsBulkReplayOpen}
+          projectId={activeProject.id}
+          endpoints={endpoints}
+          onSuccess={() => fetchEvents()}
+        />
+      )}
     </div>
   );
 }

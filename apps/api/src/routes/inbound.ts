@@ -299,11 +299,16 @@ export async function inboundRoutes(fastify: FastifyInstance) {
   );
 
   // List captured events for an inbound source
+// List captured events for an inbound source (paginated, default 9 per page)
   fastify.get(
     "/v1/inbound-sources/:sourceId/events",
     { preHandler: authenticate },
     async (request, reply) => {
       const { sourceId } = request.params as { sourceId: string };
+      const { page = "1", limit = "9" } = request.query as {
+        page?: string;
+        limit?: string;
+      };
 
       const source = await prisma.inboundSource.findFirst({
         where: {
@@ -314,19 +319,36 @@ export async function inboundRoutes(fastify: FastifyInstance) {
       });
       if (!source) return reply.status(404).send({ error: "Source not found" });
 
-     const events = await prisma.inboundEvent.findMany({
-        where: { sourceId },
-        orderBy: { createdAt: "desc" },
-        take: 50,
-        include: {
-          attempts: {
-            orderBy: { createdAt: "desc" },
-            take: 25,
+      const parsedPage = Math.max(Number(page) || 1, 1);
+      const parsedLimit = Math.min(Math.max(Number(limit) || 9, 1), 100);
+      const skip = (parsedPage - 1) * parsedLimit;
+
+      const [events, total] = await prisma.$transaction([
+        prisma.inboundEvent.findMany({
+          where: { sourceId },
+          orderBy: { createdAt: "desc" },
+          skip,
+          take: parsedLimit,
+          include: {
+            attempts: {
+              orderBy: { createdAt: "desc" },
+              take: 25,
+            },
           },
+        }),
+        prisma.inboundEvent.count({ where: { sourceId } }),
+      ]);
+
+      return reply.status(200).send({
+        success: true,
+        data: events,
+        pagination: {
+          page: parsedPage,
+          limit: parsedLimit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / parsedLimit)),
         },
       });
-
-      return reply.status(200).send({ success: true, data: events });
     }
   );
 
@@ -416,7 +438,7 @@ export async function inboundRoutes(fastify: FastifyInstance) {
     return reply.status(200).send({ success: true, data: sources });
   });
 
-  fastify.get("/v1/mcp/inbound-sources/:sourceId/events", async (request, reply) => {
+fastify.get("/v1/mcp/inbound-sources/:sourceId/events", async (request, reply) => {
     const auth = await resolveAuthScope(request);
     if (!auth?.projectId) {
       return reply.status(401).send({
@@ -426,6 +448,10 @@ export async function inboundRoutes(fastify: FastifyInstance) {
     }
 
     const { sourceId } = request.params as { sourceId: string };
+    const { page = "1", limit = "9" } = request.query as {
+      page?: string;
+      limit?: string;
+    };
 
     const source = await prisma.inboundSource.findFirst({
       where: {
@@ -436,19 +462,36 @@ export async function inboundRoutes(fastify: FastifyInstance) {
     });
     if (!source) return reply.status(404).send({ error: "Inbound source not found" });
 
-    const events = await prisma.inboundEvent.findMany({
-      where: { sourceId },
-      orderBy: { createdAt: "desc" },
-      take: 25,
-      include: {
-        attempts: {
-          orderBy: { createdAt: "desc" },
-          take: 10,
+    const parsedPage = Math.max(Number(page) || 1, 1);
+    const parsedLimit = Math.min(Math.max(Number(limit) || 9, 1), 100);
+    const skip = (parsedPage - 1) * parsedLimit;
+
+    const [events, total] = await prisma.$transaction([
+      prisma.inboundEvent.findMany({
+        where: { sourceId },
+        orderBy: { createdAt: "desc" },
+        skip,
+        take: parsedLimit,
+        include: {
+          attempts: {
+            orderBy: { createdAt: "desc" },
+            take: 10,
+          },
         },
+      }),
+      prisma.inboundEvent.count({ where: { sourceId } }),
+    ]);
+
+    return reply.status(200).send({
+      success: true,
+      data: events,
+      pagination: {
+        page: parsedPage,
+        limit: parsedLimit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / parsedLimit)),
       },
     });
-
-    return reply.status(200).send({ success: true, data: events });
   });
 
   fastify.post(

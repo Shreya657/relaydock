@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Check, Copy, Terminal, Code2, Globe } from "lucide-react";
 
 export interface CodeTabOption {
-  id: "api" | "sdk" | "cli";
+  id: "api" | "sdk" | "cli" | "mcp" | string;
   label: string;
   language: string;
   code: string;

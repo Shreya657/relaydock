@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useState, useCallback, useMemo } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Radio,
   Plus,
@@ -10,6 +12,7 @@ import {
   RotateCcw,
   Terminal,
   ChevronRight,
+  ChevronLeft,
   Clock,
   Globe,
   AlertCircle,
@@ -23,6 +26,7 @@ import {
 import { useProject } from "@/context/proj-context";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+const PAGE_LIMIT = 9;
 
 interface InboundSource {
   id: string;
@@ -75,6 +79,11 @@ export default function InboundSourcesPage() {
   const [loadingSources, setLoadingSources] = useState(true);
   const [loadingEvents, setLoadingEvents] = useState(false);
 
+  // Pagination state (9 per page)
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalEvents, setTotalEvents] = useState(0);
+
   // Filter & Inspector UI states
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
@@ -112,6 +121,11 @@ export default function InboundSourcesPage() {
     return `${Math.floor(diffHr / 24)}d ago`;
   };
 
+  // Reset pagination when selected source changes
+  useEffect(() => {
+    setPage(1);
+  }, [selectedSource?.id]);
+
   // 1. Fetch Inbound Sources whenever activeProject changes
   const fetchSources = useCallback(async () => {
     if (!activeProject) {
@@ -119,6 +133,8 @@ export default function InboundSourcesPage() {
       setSelectedSource(null);
       setEvents([]);
       setSelectedEvent(null);
+      setTotalPages(1);
+      setTotalEvents(0);
       setLoadingSources(false);
       return;
     }
@@ -127,6 +143,7 @@ export default function InboundSourcesPage() {
     setSelectedSource(null);
     setEvents([]);
     setSelectedEvent(null);
+    setPage(1);
 
     try {
       const res = await fetch(`${API_URL}/v1/projects/${activeProject.id}/inbound-sources`, {
@@ -150,23 +167,34 @@ export default function InboundSourcesPage() {
     fetchSources();
   }, [fetchSources]);
 
-  // 2. Fetch Captured Events for the selected source
+  // 2. Fetch Paginated Captured Events (9 per page) for the selected source
   const fetchEvents = useCallback(async () => {
     if (!selectedSource) {
       setEvents([]);
       setSelectedEvent(null);
+      setTotalPages(1);
+      setTotalEvents(0);
       return;
     }
 
     setLoadingEvents(true);
     try {
-      const res = await fetch(`${API_URL}/v1/inbound-sources/${selectedSource.id}/events`, {
-        credentials: "include",
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: String(PAGE_LIMIT),
       });
+
+      const res = await fetch(
+        `${API_URL}/v1/inbound-sources/${selectedSource.id}/events?${params.toString()}`,
+        { credentials: "include" }
+      );
       const json = await res.json();
       if (json.success) {
         const list: InboundEvent[] = json.data || [];
         setEvents(list);
+        setTotalPages(json.pagination?.totalPages || 1);
+        setTotalEvents(json.pagination?.total ?? list.length);
+
         if (list.length > 0) {
           setSelectedEvent((prev) =>
             prev && list.some((e) => e.id === prev.id)
@@ -182,7 +210,7 @@ export default function InboundSourcesPage() {
     } finally {
       setLoadingEvents(false);
     }
-  }, [selectedSource]);
+  }, [selectedSource, page]);
 
   useEffect(() => {
     fetchEvents();
@@ -211,7 +239,7 @@ export default function InboundSourcesPage() {
         setNewName("");
         setNewDesc("");
         setShowCreate(false);
-        showToast("success", "Permanent inbound webhook URL created!");
+        showToast("success", "Permanent inbound webhook URL created.");
       } else {
         showToast("error", json.message || "Failed to create source");
       }
@@ -230,7 +258,7 @@ export default function InboundSourcesPage() {
       });
       const json = await res.json();
       if (res.ok && json.success) {
-        showToast("success", json.message || "Replayed to connected CLI!");
+        showToast("success", json.message || "Replayed to connected CLI.");
         setTimeout(fetchEvents, 650);
       } else {
         showToast("error", json.message || json.error || "Replay failed");
@@ -240,10 +268,13 @@ export default function InboundSourcesPage() {
     }
   };
 
-  // Filtered log list
+  // Filtered log list for current page
   const filteredEvents = useMemo(() => {
     return events.filter((ev) => {
-      if (statusFilter === "SUCCESS" && (!ev.lastStatusCode || ev.lastStatusCode < 200 || ev.lastStatusCode >= 300)) {
+      if (
+        statusFilter === "SUCCESS" &&
+        (!ev.lastStatusCode || ev.lastStatusCode < 200 || ev.lastStatusCode >= 300)
+      ) {
         return false;
       }
       if (statusFilter === "FAILED" && (!ev.lastStatusCode || ev.lastStatusCode < 400)) {
@@ -265,7 +296,7 @@ export default function InboundSourcesPage() {
 
   const publicWebhookUrl = selectedSource ? `${API_URL}/in/${selectedSource.token}` : "";
   const cliCommand = selectedSource
-    ? `relaydock listen --source ${selectedSource.token} --forward http://localhost:3000/api/webhooks --api-key <YOUR_API_KEY>`
+    ? `relaydock listen --source ${selectedSource.token} --forward http://localhost:3000/api/webhooks --api-key <YOUR_API_KEY> --url ${API_URL}`
     : "";
 
   const formatJsonIfPossible = (raw: string) => {
@@ -285,27 +316,23 @@ export default function InboundSourcesPage() {
     }
   };
 
-  if (!projectLoading && !activeProject) {
+  if (projectLoading) {
     return (
-      <div className="flex min-h-[300px] flex-col items-center justify-center p-6 text-center text-zinc-400">
-        <FolderKanban className="h-8 w-8 text-zinc-500" />
-        <p className="mt-2 text-sm font-medium text-zinc-200">No Project Selected</p>
-        <p className="mt-1 text-xs text-zinc-500">
-          Select or create a project from the navigation bar to manage inbound tunnels.
-        </p>
+      <div className="flex h-64 items-center justify-center font-mono text-xs text-zinc-500">
+        Loading project workspace...
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 p-6 text-zinc-100">
+    <div className="space-y-6 font-mono">
       {/* Toast Notification */}
       {toast && (
         <div
-          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-lg border px-4 py-3 text-xs font-medium shadow-xl ${
+          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border px-4 py-3 text-xs font-medium shadow-xl backdrop-blur-xs ${
             toast.type === "success"
-              ? "border-emerald-500/30 bg-emerald-950/90 text-emerald-200"
-              : "border-red-500/30 bg-red-950/90 text-red-200"
+              ? "border-emerald-500/30 bg-zinc-950/95 text-emerald-300"
+              : "border-red-500/30 bg-zinc-950/95 text-red-300"
           }`}
         >
           <AlertCircle className="h-4 w-4 shrink-0" />
@@ -314,113 +341,138 @@ export default function InboundSourcesPage() {
       )}
 
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <Radio className="h-5 w-5 text-emerald-400" />
-            <h1 className="text-xl font-semibold tracking-tight">Inbound Tunnel & Request Logs</h1>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-white">
+              Inbound Tunnels &amp; Request Logs
+            </h1>
             {activeProject && (
-              <span className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-[11px] font-medium text-zinc-400">
+              <span className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-[11px] text-zinc-400">
                 {activeProject.name}
               </span>
             )}
           </div>
           <p className="mt-1 text-xs text-zinc-400">
-            Capture incoming third-party webhooks permanently in Postgres, inspect every header & byte, stream to localhost, and replay on demand.
+            Capture incoming provider webhooks in Postgres, stream to localhost via SSE, and replay on demand
           </p>
         </div>
 
-        <button
+        <Button
+          size="sm"
           onClick={() => setShowCreate((v) => !v)}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400"
+          disabled={!activeProject}
+          className="h-8 gap-1.5 bg-emerald-500 text-xs font-semibold text-black hover:bg-emerald-400"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-3.5 w-3.5" />
           New Inbound Source
-        </button>
+        </Button>
       </div>
 
       {/* Create Source Form */}
       {showCreate && (
         <form
           onSubmit={handleCreateSource}
-          className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/70 p-4"
+          className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4"
         >
-          <h2 className="text-sm font-semibold text-zinc-200">Create Permanent Inbound URL</h2>
+          <div className="flex items-center justify-between border-b border-zinc-800/80 pb-2.5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-200">
+              Create Permanent Inbound URL
+            </h2>
+            <span className="text-[11px] text-zinc-500">Generates static /in/src_... token</span>
+          </div>
+
           <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-[11px] font-medium text-zinc-400">
-                Source Name *
-              </label>
-              <input
+            <div className="space-y-1.5">
+              <label className="block text-[11px] text-zinc-400">Source Name *</label>
+              <Input
                 type="text"
                 required
                 placeholder="e.g. Razorpay Local Dev"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-emerald-500"
+                className="h-8 border-zinc-800 bg-zinc-950 text-xs text-zinc-100"
               />
             </div>
-            <div>
-              <label className="mb-1 block text-[11px] font-medium text-zinc-400">
-                Description (Optional)
-              </label>
-              <input
+            <div className="space-y-1.5">
+              <label className="block text-[11px] text-zinc-400">Description (Optional)</label>
+              <Input
                 type="text"
                 placeholder="e.g. Payment callbacks for checkout testing"
                 value={newDesc}
                 onChange={(e) => setNewDesc(e.target.value)}
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-emerald-500"
+                className="h-8 border-zinc-800 bg-zinc-950 text-xs text-zinc-100"
               />
             </div>
           </div>
+
           <div className="flex justify-end gap-2">
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => setShowCreate(false)}
-              className="rounded-lg border border-zinc-800 px-3 py-1.5 text-xs text-zinc-400 hover:text-zinc-200"
+              className="h-8 border-zinc-800 text-xs text-zinc-400 hover:text-zinc-200"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
+              size="sm"
               disabled={creating}
-              className="rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50"
+              className="h-8 bg-emerald-500 text-xs font-semibold text-black hover:bg-emerald-400"
             >
               {creating ? "Creating..." : "Generate URL"}
-            </button>
+            </Button>
           </div>
         </form>
       )}
 
-      {/* Source Selector Pills */}
-      {loadingSources || projectLoading ? (
-        <div className="text-xs text-zinc-500">Loading inbound sources...</div>
-      ) : sources.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-900/30 p-8 text-center">
-          <Globe className="mx-auto h-7 w-7 text-zinc-500" />
-          <p className="mt-2 text-sm font-medium text-zinc-300">No Inbound Sources Yet</p>
+      {/* Main Workspace */}
+      {!activeProject ? (
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 p-12 text-center">
+          <FolderKanban className="mb-3 h-10 w-10 text-zinc-600" />
+          <h3 className="text-sm font-semibold text-zinc-300">No Active Project</h3>
           <p className="mt-1 text-xs text-zinc-500">
-            Create your first source for <span className="text-zinc-300">{activeProject?.name}</span> to get a permanent public URL.
+            Select or create a project first to manage inbound webhook tunnels.
+          </p>
+        </div>
+      ) : loadingSources ? (
+        <div className="space-y-2.5">
+          <div className="h-10 w-72 animate-pulse rounded-xl border border-zinc-800 bg-zinc-900/40" />
+          <div className="h-24 animate-pulse rounded-xl border border-zinc-800 bg-zinc-900/40" />
+        </div>
+      ) : sources.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 p-12 text-center">
+          <Globe className="mb-3 h-10 w-10 text-zinc-600" />
+          <h3 className="text-sm font-semibold text-zinc-300">No Inbound Sources Yet</h3>
+          <p className="mt-1 max-w-md text-xs text-zinc-500">
+            Create your first source for <span className="text-zinc-300">{activeProject.name}</span> to generate a permanent public webhook URL.
           </p>
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap gap-2">
+          {/* Source Selector Tabs */}
+          <div className="flex flex-wrap items-center gap-2">
             {sources.map((src) => {
               const active = selectedSource?.id === src.id;
               return (
                 <button
                   key={src.id}
                   onClick={() => setSelectedSource(src)}
-                  className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition ${
+                  className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs transition ${
                     active
-                      ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-300"
-                      : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                      : "border-zinc-800 bg-zinc-900/40 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
                   }`}
                 >
-                  <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                  <span>{src.name}</span>
-                  <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      active ? "bg-emerald-400" : "bg-zinc-600"
+                    }`}
+                  />
+                  <span className="font-semibold">{src.name}</span>
+                  <span className="rounded border border-zinc-800 bg-zinc-950 px-1.5 py-0.5 text-[10px] text-zinc-400">
                     {src.token}
                   </span>
                 </button>
@@ -428,18 +480,19 @@ export default function InboundSourcesPage() {
             })}
           </div>
 
-          {/* Active Source Connection Banner */}
+          {/* Active Source Connection Strip */}
           {selectedSource && (
-            <div className="grid gap-4 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 lg:grid-cols-2">
+            <div className="grid gap-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 lg:grid-cols-2">
               <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                  1. Permanent Public Webhook URL (Paste in Stripe / Razorpay / GitHub)
+                <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                  <Radio className="h-3.5 w-3.5 text-emerald-400" />
+                  1. Permanent Public Ingress URL
                 </span>
-                <div className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-xs text-emerald-400">
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-emerald-400">
                   <span className="truncate">{publicWebhookUrl}</span>
                   <button
                     onClick={() => copyText("url", publicWebhookUrl)}
-                    className="shrink-0 rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
+                    className="shrink-0 rounded p-1 text-zinc-400 hover:bg-zinc-900 hover:text-white"
                     title="Copy Public URL"
                   >
                     {copiedKey === "url" ? (
@@ -452,15 +505,15 @@ export default function InboundSourcesPage() {
               </div>
 
               <div className="space-y-1.5">
-                <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                  <Terminal className="h-3.5 w-3.5 text-cyan-400" />
+                <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                  <Terminal className="h-3.5 w-3.5 text-zinc-300" />
                   2. Stream to Localhost via CLI
                 </span>
-                <div className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-xs text-cyan-300">
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-300">
                   <span className="truncate">{cliCommand}</span>
                   <button
                     onClick={() => copyText("cli", cliCommand)}
-                    className="shrink-0 rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
+                    className="shrink-0 rounded p-1 text-zinc-400 hover:bg-zinc-900 hover:text-white"
                     title="Copy CLI Command"
                   >
                     {copiedKey === "cli" ? (
@@ -476,66 +529,78 @@ export default function InboundSourcesPage() {
 
           {/* Split-Pane Log Stream & Deep Inspector */}
           <div className="grid gap-4 lg:grid-cols-12">
-            {/* Left: Filterable Request Log Stream */}
-            <div className="flex flex-col rounded-xl border border-zinc-800 bg-zinc-900/50 lg:col-span-5">
-              <div className="space-y-2.5 border-b border-zinc-800 p-3.5">
+            {/* Left: Paginated Request Log Stream (9 per page) */}
+            <div className="flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40 lg:col-span-5">
+              <div className="space-y-3 border-b border-zinc-800 bg-zinc-950/60 p-3.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-zinc-200">
-                    Ingress Logs ({filteredEvents.length}/{events.length})
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                    Ingress Logs ({totalEvents})
                   </span>
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={fetchEvents}
                     disabled={loadingEvents}
-                    className="inline-flex items-center gap-1 rounded-md border border-zinc-800 px-2 py-1 text-[11px] text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
+                    className="h-7 gap-1.5 border-zinc-800 bg-zinc-900/60 px-2.5 text-[11px] text-zinc-300 hover:bg-zinc-800"
                   >
                     <RefreshCw className={`h-3 w-3 ${loadingEvents ? "animate-spin" : ""}`} />
                     Refresh
-                  </button>
+                  </Button>
                 </div>
 
-                {/* Search & Status Filter Pills */}
+                {/* Search Input */}
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-zinc-500" />
-                  <input
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+                  <Input
                     type="text"
-                    placeholder="Filter by event type, payload, or ID..."
+                    placeholder="Filter page by payload or ID..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 py-1.5 pl-8 pr-3 text-xs text-zinc-200 placeholder:text-zinc-600 focus:border-emerald-500/60 focus:outline-none"
+                    className="h-8 border-zinc-800 bg-zinc-950 pl-9 text-xs text-zinc-200"
                   />
                 </div>
 
+                {/* Status Filter Pills */}
                 <div className="flex flex-wrap gap-1.5">
                   {(["ALL", "SUCCESS", "FAILED", "PENDING"] as StatusFilter[]).map((filter) => (
                     <button
                       key={filter}
                       onClick={() => setStatusFilter(filter)}
-                      className={`rounded-md px-2 py-0.5 text-[10px] font-semibold transition ${
+                      className={`rounded-md px-2.5 py-1 text-[10px] font-semibold transition ${
                         statusFilter === filter
-                          ? "bg-zinc-200 text-zinc-950"
-                          : "bg-zinc-800/80 text-zinc-400 hover:text-zinc-200"
+                          ? "bg-emerald-500 text-black"
+                          : "border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200"
                       }`}
                     >
                       {filter === "ALL"
-                        ? "All"
+                        ? "ALL"
                         : filter === "SUCCESS"
-                        ? "2xx OK"
+                        ? "2XX OK"
                         : filter === "FAILED"
-                        ? "4xx/5xx Err"
-                        : "Unforwarded"}
+                        ? "ERR"
+                        : "CAPTURED"}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {filteredEvents.length === 0 ? (
-                <div className="p-8 text-center text-xs text-zinc-500">
+              {loadingEvents ? (
+                <div className="space-y-2 p-3">
+                  {[1, 2, 3, 4].map((i) => (
+                    <div
+                      key={i}
+                      className="h-14 animate-pulse rounded-lg border border-zinc-800 bg-zinc-900/60"
+                    />
+                  ))}
+                </div>
+              ) : filteredEvents.length === 0 ? (
+                <div className="flex flex-1 items-center justify-center p-8 text-center text-xs text-zinc-500">
                   {events.length === 0
-                    ? "No requests captured yet. Send a POST request to your public URL above!"
-                    : "No logs match your current search or filter."}
+                    ? "No requests captured yet. Send a POST request to your public URL above."
+                    : "No logs on this page match your filter."}
                 </div>
               ) : (
-                <div className="max-h-[640px] divide-y divide-zinc-800/80 overflow-y-auto">
+                <div className="divide-y divide-zinc-800/60">
                   {filteredEvents.map((ev) => {
                     const isSelected = selectedEvent?.id === ev.id;
                     const eventLabel = extractEventLabel(ev.rawBody);
@@ -545,34 +610,34 @@ export default function InboundSourcesPage() {
                         onClick={() => setSelectedEvent(ev)}
                         className={`flex w-full items-center justify-between px-4 py-3 text-left transition ${
                           isSelected
-                            ? "border-l-2 border-l-emerald-400 bg-zinc-800/80"
-                            : "hover:bg-zinc-800/40"
+                            ? "border-l-2 border-l-emerald-400 bg-emerald-500/10"
+                            : "hover:bg-zinc-900/80"
                         }`}
                       >
                         <div className="min-w-0 space-y-1.5">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="rounded bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cyan-400">
+                            <span className="rounded border border-zinc-700 bg-zinc-950 px-1.5 py-0.5 text-[10px] font-bold text-zinc-200">
                               {ev.method}
                             </span>
 
                             {ev.lastStatusCode ? (
                               <span
-                                className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+                                className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${
                                   ev.lastStatusCode >= 200 && ev.lastStatusCode < 300
-                                    ? "bg-emerald-500/10 text-emerald-400"
-                                    : "bg-red-500/10 text-red-400"
+                                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                                    : "border-red-500/30 bg-red-500/10 text-red-400"
                                 }`}
                               >
                                 Local {ev.lastStatusCode}
                               </span>
                             ) : (
-                              <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-400">
-                                Captured Only
+                              <span className="rounded border border-zinc-800 bg-zinc-950 px-1.5 py-0.5 text-[10px] text-zinc-400">
+                                Captured
                               </span>
                             )}
 
                             {eventLabel && (
-                              <span className="truncate rounded bg-zinc-800/90 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
+                              <span className="truncate rounded border border-emerald-500/20 bg-emerald-500/5 px-1.5 py-0.5 text-[10px] text-emerald-300">
                                 {eventLabel}
                               </span>
                             )}
@@ -591,14 +656,6 @@ export default function InboundSourcesPage() {
                             </span>
                             <span>•</span>
                             <span>{new Date(ev.createdAt).toLocaleTimeString()}</span>
-                            {ev.lastForwardedAt && (
-                              <>
-                                <span>•</span>
-                                <span className="text-zinc-400">
-                                  Fwd {new Date(ev.lastForwardedAt).toLocaleTimeString()}
-                                </span>
-                              </>
-                            )}
                           </div>
                         </div>
                         <ChevronRight className="h-4 w-4 shrink-0 text-zinc-600" />
@@ -607,32 +664,64 @@ export default function InboundSourcesPage() {
                   })}
                 </div>
               )}
+
+              {/* Pagination Footer (9 per page) */}
+              <div className="mt-auto flex items-center justify-between border-t border-zinc-800 bg-zinc-950/60 px-3.5 py-2.5 text-[11px] text-zinc-400">
+                <span>
+                  Page <strong className="text-zinc-200">{page}</strong> of{" "}
+                  <strong className="text-zinc-200">{totalPages}</strong>{" "}
+                  <span className="text-zinc-500">({totalEvents})</span>
+                </span>
+
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={page <= 1 || loadingEvents}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="h-7 gap-1 border-zinc-800 bg-zinc-900/60 px-2 text-[11px] text-zinc-300 hover:bg-zinc-800 disabled:opacity-40"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                    Prev
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={page >= totalPages || loadingEvents}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="h-7 gap-1 border-zinc-800 bg-zinc-900/60 px-2 text-[11px] text-zinc-300 hover:bg-zinc-800 disabled:opacity-40"
+                  >
+                    Next
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </div>
             </div>
 
             {/* Right: Deep Event & Delivery Log Inspector */}
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 lg:col-span-7">
+            <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40 lg:col-span-7">
               {!selectedEvent ? (
-                <div className="flex h-full min-h-[360px] items-center justify-center p-8 text-xs text-zinc-500">
+                <div className="flex h-full min-h-[420px] items-center justify-center p-8 text-center text-xs text-zinc-500">
                   Select a captured webhook on the left to inspect its delivery timeline, payload, and headers
                 </div>
               ) : (
                 <div className="divide-y divide-zinc-800">
                   {/* Top Metadata Bar */}
-                  <div className="flex flex-wrap items-start justify-between gap-3 p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3 bg-zinc-950/40 p-4">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-zinc-100">
+                        <span className="text-xs font-bold text-zinc-100">
                           {selectedEvent.id}
                         </span>
                         <button
                           onClick={() => copyText("evId", selectedEvent.id)}
-                          className="text-zinc-500 hover:text-zinc-300"
+                          className="text-zinc-500 hover:text-zinc-200"
                           title="Copy Event ID"
                         >
                           {copiedKey === "evId" ? (
-                            <Check className="h-3 w-3 text-emerald-400" />
+                            <Check className="h-3.5 w-3.5 text-emerald-400" />
                           ) : (
-                            <Copy className="h-3 w-3" />
+                            <Copy className="h-3.5 w-3.5" />
                           )}
                         </button>
                       </div>
@@ -647,7 +736,7 @@ export default function InboundSourcesPage() {
                         {selectedEvent.lastForwardedAt && (
                           <span>
                             Last Forwarded:{" "}
-                            <strong className="font-medium text-emerald-300">
+                            <strong className="font-medium text-emerald-400">
                               {new Date(selectedEvent.lastForwardedAt).toLocaleString()}
                             </strong>
                           </span>
@@ -663,10 +752,12 @@ export default function InboundSourcesPage() {
                       </div>
                     </div>
 
-                    <button
+                    <Button
+                      size="sm"
+                      variant="outline"
                       onClick={() => handleReplay(selectedEvent.id)}
                       disabled={replayingId === selectedEvent.id}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-cyan-400 disabled:opacity-50"
+                      className="h-8 gap-1.5 border-amber-500/30 bg-amber-500/10 text-xs font-semibold text-amber-400 hover:bg-amber-500/20"
                     >
                       <RotateCcw
                         className={`h-3.5 w-3.5 ${
@@ -674,17 +765,16 @@ export default function InboundSourcesPage() {
                         }`}
                       />
                       Replay to CLI
-                    </button>
+                    </Button>
                   </div>
 
                   {/* Local Delivery & Replay Log Timeline */}
-                  <div className="space-y-2.5 bg-zinc-950/40 p-4">
-                    <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                        <Activity className="h-3.5 w-3.5 text-emerald-400" />
-                        Local Forwarding History ({selectedEvent.attempts?.length ?? selectedEvent.forwardedCount})
-                      </span>
-                    </div>
+                  <div className="space-y-2.5 p-4">
+                    <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                      <Activity className="h-3.5 w-3.5 text-emerald-400" />
+                      Local Forwarding History (
+                      {selectedEvent.attempts?.length ?? selectedEvent.forwardedCount})
+                    </span>
 
                     {selectedEvent.attempts && selectedEvent.attempts.length > 0 ? (
                       <div className="max-h-44 space-y-1.5 overflow-y-auto pr-1">
@@ -697,21 +787,21 @@ export default function InboundSourcesPage() {
                           return (
                             <div
                               key={att.id}
-                              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-800/90 bg-zinc-900/80 px-3 py-2 text-xs"
+                              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs"
                             >
-                              <div className="flex items-center gap-2 min-w-0">
+                              <div className="flex min-w-0 items-center gap-2">
                                 {ok ? (
                                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
                                 ) : (
                                   <XCircle className="h-3.5 w-3.5 shrink-0 text-red-400" />
                                 )}
 
-                                <span className="font-mono text-[11px] text-zinc-500">
+                                <span className="text-[11px] text-zinc-500">
                                   #{selectedEvent.attempts!.length - idx}
                                 </span>
 
                                 <span
-                                  className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+                                  className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
                                     ok
                                       ? "bg-emerald-500/10 text-emerald-400"
                                       : "bg-red-500/10 text-red-400"
@@ -721,30 +811,30 @@ export default function InboundSourcesPage() {
                                 </span>
 
                                 <span
-                                  className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                                  className={`rounded border px-1.5 py-0.5 text-[10px] ${
                                     att.isReplay
-                                      ? "bg-amber-500/10 text-amber-300"
-                                      : "bg-cyan-500/10 text-cyan-300"
+                                      ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
+                                      : "border-zinc-800 bg-zinc-900 text-zinc-300"
                                   }`}
                                 >
                                   {att.isReplay ? "Replay" : "Live"}
                                 </span>
 
                                 {att.targetUrl && (
-                                  <span className="inline-flex items-center gap-1 truncate font-mono text-[11px] text-zinc-400">
+                                  <span className="inline-flex items-center gap-1 truncate text-[11px] text-zinc-400">
                                     <ArrowUpRight className="h-3 w-3 shrink-0 text-zinc-500" />
                                     <span className="truncate">{att.targetUrl}</span>
                                   </span>
                                 )}
 
                                 {att.errorMessage && (
-                                  <span className="truncate font-mono text-[11px] text-red-400">
+                                  <span className="truncate text-[11px] text-red-400">
                                     ({att.errorMessage})
                                   </span>
                                 )}
                               </div>
 
-                              <div className="flex items-center gap-2 shrink-0 font-mono text-[11px] text-zinc-500">
+                              <div className="flex shrink-0 items-center gap-2 text-[11px] text-zinc-500">
                                 {att.durationMs !== null && att.durationMs !== undefined && (
                                   <span className="text-zinc-400">{att.durationMs}ms</span>
                                 )}
@@ -757,36 +847,40 @@ export default function InboundSourcesPage() {
                     ) : (
                       <div className="rounded-lg border border-dashed border-zinc-800 px-3 py-2.5 text-[11px] text-zinc-500">
                         {selectedEvent.forwardedCount > 0
-                          ? `Forwarded ${selectedEvent.forwardedCount} time(s) • Latest status: ${selectedEvent.lastStatusCode ?? "Unknown"}`
+                          ? `Forwarded ${selectedEvent.forwardedCount} time(s) • Latest status: ${
+                              selectedEvent.lastStatusCode ?? "Unknown"
+                            }`
                           : "Not forwarded to localhost yet. Start `relaydock listen` and click Replay to CLI."}
                       </div>
                     )}
                   </div>
 
                   {/* Tabbed Payload / Headers / Query Inspector */}
-                  <div className="p-4 space-y-3">
-                    <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
+                  <div className="space-y-3 p-4">
+                    <div className="flex items-center justify-between border-b border-zinc-800 pb-2.5">
                       <div className="flex gap-1.5">
                         {(["BODY", "HEADERS", "QUERY"] as InspectorTab[]).map((tab) => (
                           <button
                             key={tab}
                             onClick={() => setActiveTab(tab)}
-                            className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                            className={`rounded-md px-2.5 py-1 text-[10px] font-semibold transition ${
                               activeTab === tab
-                                ? "bg-zinc-800 text-zinc-100"
-                                : "text-zinc-500 hover:text-zinc-300"
+                                ? "bg-emerald-500 text-black"
+                                : "border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200"
                             }`}
                           >
                             {tab === "BODY"
-                              ? "Raw Payload"
+                              ? "RAW PAYLOAD"
                               : tab === "HEADERS"
-                              ? `Headers (${Object.keys(selectedEvent.headers || {}).length})`
-                              : `Query (${Object.keys(selectedEvent.query || {}).length})`}
+                              ? `HEADERS (${Object.keys(selectedEvent.headers || {}).length})`
+                              : `QUERY (${Object.keys(selectedEvent.query || {}).length})`}
                           </button>
                         ))}
                       </div>
 
-                      <button
+                      <Button
+                        size="sm"
+                        variant="ghost"
                         onClick={() =>
                           copyText(
                             "tabContent",
@@ -797,36 +891,36 @@ export default function InboundSourcesPage() {
                               : JSON.stringify(selectedEvent.query || {}, null, 2)
                           )
                         }
-                        className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-200"
+                        className="h-7 gap-1.5 text-[11px] text-zinc-400 hover:text-white"
                       >
                         {copiedKey === "tabContent" ? (
                           <>
-                            <Check className="h-3 w-3 text-emerald-400" />
+                            <Check className="h-3.5 w-3.5 text-emerald-400" />
                             Copied
                           </>
                         ) : (
                           <>
-                            <Copy className="h-3 w-3" />
+                            <Copy className="h-3.5 w-3.5" />
                             Copy
                           </>
                         )}
-                      </button>
+                      </Button>
                     </div>
 
                     {activeTab === "BODY" && (
-                      <pre className="max-h-72 overflow-auto rounded-lg border border-zinc-800 bg-zinc-950 p-3 font-mono text-xs text-emerald-300">
+                      <pre className="max-h-72 overflow-auto rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 text-[11px] leading-relaxed text-emerald-300">
                         {formatJsonIfPossible(selectedEvent.rawBody)}
                       </pre>
                     )}
 
                     {activeTab === "HEADERS" && (
-                      <pre className="max-h-72 overflow-auto rounded-lg border border-zinc-800 bg-zinc-950 p-3 font-mono text-[11px] text-zinc-300">
+                      <pre className="max-h-72 overflow-auto rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 text-[11px] leading-relaxed text-zinc-300">
                         {JSON.stringify(selectedEvent.headers, null, 2)}
                       </pre>
                     )}
 
                     {activeTab === "QUERY" && (
-                      <pre className="max-h-72 overflow-auto rounded-lg border border-zinc-800 bg-zinc-950 p-3 font-mono text-[11px] text-cyan-300">
+                      <pre className="max-h-72 overflow-auto rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 text-[11px] leading-relaxed text-zinc-300">
                         {selectedEvent.query && Object.keys(selectedEvent.query).length > 0
                           ? JSON.stringify(selectedEvent.query, null, 2)
                           : "(no query parameters)"}

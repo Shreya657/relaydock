@@ -166,37 +166,39 @@ fastify.post(
 
 
 fastify.get(
-  "/v1/projects/:projectId/events",
-  { preHandler: authenticate },
-  async (request, reply) => {
-    const userId = request.authSession!.user.id;
-    const { projectId } = request.params as { projectId: string };
-    const {
-      eventType,
-      status,
-      limit = "50",
-    } = request.query as {
-      eventType?: string;
-      status?: string;
-      limit?: string;
-    };
+    "/v1/projects/:projectId/events",
+    { preHandler: authenticate },
+    async (request, reply) => {
+      const userId = request.authSession!.user.id;
+      const { projectId } = request.params as { projectId: string };
+      const {
+        eventType,
+        status,
+        page = "1",
+        limit = "15",
+      } = request.query as {
+        eventType?: string;
+        status?: string;
+        page?: string;
+        limit?: string;
+      };
 
-    
-    const project = await prisma.project.findFirst({
-      where: { id: projectId, userId },
-    });
-
-    if (!project) {
-      return reply.status(404).send({
-        error: "Not Found",
-        message: "Project not found or access denied",
+      const project = await prisma.project.findFirst({
+        where: { id: projectId, userId },
       });
-    }
 
-    const parsedLimit = Math.min(Math.max(Number(limit) || 50, 1), 100);
+      if (!project) {
+        return reply.status(404).send({
+          error: "Not Found",
+          message: "Project not found or access denied",
+        });
+      }
 
-    const events = await prisma.event.findMany({
-      where: {
+      const parsedPage = Math.max(Number(page) || 1, 1);
+      const parsedLimit = Math.min(Math.max(Number(limit) || 15, 1), 100);
+      const skip = (parsedPage - 1) * parsedLimit;
+
+      const where: Prisma.EventWhereInput = {
         projectId,
         ...(eventType
           ? {
@@ -206,55 +208,62 @@ fastify.get(
               },
             }
           : {}),
-        ...(status && status !== "ALL"
-          ? {
-              deliveries: {
-                some: {
-                  status: status as DeliveryStatus,
-                },
-              },
-            }
-          : {}),
-      },
-      orderBy: { createdAt: "desc" },
-      take: parsedLimit,
-      include: {
-        deliveries: {
-          orderBy: { createdAt: "asc" },
-          select: {
-            id: true,
-            status: true,
-            attemptsCount: true,
-            maxAttempts: true,
-            nextAttemptAt: true,
-            updatedAt: true,
-            endpoint: {
+        deliveries:
+          status && status !== "ALL"
+            ? { some: { status: status as DeliveryStatus } }
+            : { some: {} }, // Hides orphaned events with 0 deliveries
+      };
+
+      const [events, total] = await prisma.$transaction([
+        prisma.event.findMany({
+          where,
+          orderBy: { createdAt: "desc" },
+          skip,
+          take: parsedLimit,
+          include: {
+            deliveries: {
+              orderBy: { createdAt: "asc" },
               select: {
                 id: true,
-                name: true,
-                url: true,
-              },
-            },
-            
-            attempts: {
-              orderBy: { attemptNo: "desc" },
-              take: 1,
-              select: {
-                statusCode: true,
-                latencyMs: true,
+                status: true,
+                attemptsCount: true,
+                maxAttempts: true,
+                nextAttemptAt: true,
+                updatedAt: true,
+                endpoint: {
+                  select: {
+                    id: true,
+                    name: true,
+                    url: true,
+                  },
+                },
+                attempts: {
+                  orderBy: { attemptNo: "desc" },
+                  take: 1,
+                  select: {
+                    statusCode: true,
+                    latencyMs: true,
+                  },
+                },
               },
             },
           },
-        },
-      },
-    });
+        }),
+        prisma.event.count({ where }),
+      ]);
 
-    return reply.send({
-      success: true,
-      data: events,
-    });
-  }
-);
+      return reply.send({
+        success: true,
+        data: events,
+        pagination: {
+          page: parsedPage,
+          limit: parsedLimit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / parsedLimit)),
+        },
+      });
+    }
+  );
 
 
 fastify.get(
@@ -311,7 +320,6 @@ fastify.get(
 
 
 //mcp scoped routes for events (no auth session required, but requires valid project API key)
-// API-Key / MCP scoped: List recent events & deliveries for request.project
   fastify.get(
     "/v1/events",
     { preHandler: authenticateApiKey },
@@ -320,76 +328,86 @@ fastify.get(
       const {
         eventType,
         status,
+        page = "1",
         limit = "25",
       } = request.query as {
         eventType?: string;
         status?: string;
+        page?: string;
         limit?: string;
       };
 
+      const parsedPage = Math.max(Number(page) || 1, 1);
       const parsedLimit = Math.min(Math.max(Number(limit) || 25, 1), 100);
+      const skip = (parsedPage - 1) * parsedLimit;
 
-      const events = await prisma.event.findMany({
-        where: {
-          projectId: project.id,
-          ...(eventType
-            ? {
-                eventType: {
-                  contains: eventType,
-                  mode: "insensitive",
-                },
-              }
-            : {}),
-          ...(status && status !== "ALL"
-            ? {
-                deliveries: {
-                  some: {
-                    status: status as DeliveryStatus,
+      const where: Prisma.EventWhereInput = {
+        projectId: project.id,
+        ...(eventType
+          ? {
+              eventType: {
+                contains: eventType,
+                mode: "insensitive",
+              },
+            }
+          : {}),
+        deliveries:
+          status && status !== "ALL"
+            ? { some: { status: status as DeliveryStatus } }
+            : { some: {} },
+      };
+
+      const [events, total] = await prisma.$transaction([
+        prisma.event.findMany({
+          where,
+          orderBy: { createdAt: "desc" },
+          skip,
+          take: parsedLimit,
+          include: {
+            deliveries: {
+              orderBy: { createdAt: "asc" },
+              select: {
+                id: true,
+                status: true,
+                attemptsCount: true,
+                maxAttempts: true,
+                nextAttemptAt: true,
+                updatedAt: true,
+                endpoint: {
+                  select: {
+                    id: true,
+                    name: true,
+                    url: true,
                   },
                 },
-              }
-            : {}),
-        },
-        orderBy: { createdAt: "desc" },
-        take: parsedLimit,
-        include: {
-          deliveries: {
-            orderBy: { createdAt: "asc" },
-            select: {
-              id: true,
-              status: true,
-              attemptsCount: true,
-              maxAttempts: true,
-              nextAttemptAt: true,
-              updatedAt: true,
-              endpoint: {
-                select: {
-                  id: true,
-                  name: true,
-                  url: true,
-                },
-              },
-              attempts: {
-                orderBy: { attemptNo: "desc" },
-                take: 1,
-                select: {
-                  statusCode: true,
-                  latencyMs: true,
+                attempts: {
+                  orderBy: { attemptNo: "desc" },
+                  take: 1,
+                  select: {
+                    statusCode: true,
+                    latencyMs: true,
+                  },
                 },
               },
             },
           },
-        },
-      });
+        }),
+        prisma.event.count({ where }),
+      ]);
 
       return reply.send({
         success: true,
         data: events,
+        pagination: {
+          page: parsedPage,
+          limit: parsedLimit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / parsedLimit)),
+        },
       });
     }
   );
 
-  // API-Key / MCP scoped: Get full event payload + delivery attempts
   fastify.get(
     "/v1/events/:eventId",
     { preHandler: authenticateApiKey },

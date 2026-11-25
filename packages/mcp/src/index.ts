@@ -4,7 +4,11 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 
 const API_KEY = process.env.RELAYDOCK_API_KEY;
-const API_URL = (process.env.RELAYDOCK_API_URL || "http://localhost:3001").replace(/\/$/, "");
+const API_URL = (
+  process.env.RELAYDOCK_API_URL ||
+  process.env.RELAYDOCK_BASE_URL ||
+  "https://relaydockapi-production.up.railway.app"
+).replace(/\/$/, "");
 
 if (!API_KEY) {
   console.error("Error: RELAYDOCK_API_KEY environment variable is required.");
@@ -149,12 +153,12 @@ server.registerTool(
   "list_events",
   {
     description:
-      "List recent outbound webhook events along with their nested `deliveries` (each containing `deliveryId`, target endpoint, `status` such as DELIVERED/PENDING/RETRYING/FAILED, attempt count, and latest HTTP status code). Call this first to find `eventId` or failed `deliveryId` values.",
+      "List recent outbound webhook events along with their nested `deliveries` (each containing `deliveryId`, target endpoint, `status` such as SUCCESS/PENDING/RETRYING/FAILED, attempt count, and latest HTTP status code). Call this first to find `eventId` or failed `deliveryId` values.",
     inputSchema: z.object({
-      status: z
-        .enum(["ALL", "DELIVERED", "PENDING", "RETRYING", "FAILED"])
-        .optional()
-        .describe("Filter events by delivery status (use 'FAILED' to find dead-lettered deliveries)"),
+     status: z
+  .enum(["ALL", "SUCCESS", "PENDING", "PROCESSING", "RETRYING", "FAILED"])
+  .optional()
+  .describe("Filter events by delivery status (use 'FAILED' for dead-lettered deliveries, 'SUCCESS' for completed ones)"),
       eventType: z
         .string()
         .optional()

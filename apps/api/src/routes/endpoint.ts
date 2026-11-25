@@ -149,7 +149,7 @@ export async function endpointRoutes(fastify: FastifyInstance) {
   });
 
   // Delete an Endpoint
-  scope.delete("/v1/projects/:projectId/endpoints/:endpointId", async (request, reply) => {
+scope.delete("/v1/projects/:projectId/endpoints/:endpointId", async (request, reply) => {
     const userId = request.authSession!.user.id;
     const { projectId, endpointId } = endpointParamsSchema.parse(request.params);
 
@@ -168,8 +168,17 @@ export async function endpointRoutes(fastify: FastifyInstance) {
       });
     }
 
-    await prisma.endpoint.delete({
-      where: { id: endpointId },
+    await prisma.$transaction(async (tx) => {
+      await tx.endpoint.delete({
+        where: { id: endpointId },
+      });
+
+      await tx.event.deleteMany({
+        where: {
+          projectId,
+          deliveries: { none: {} },
+        },
+      });
     });
 
     return reply.send({

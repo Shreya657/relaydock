@@ -41,6 +41,9 @@ export default function ApiKeysPage() {
     rawKey: string;
   } | null>(null);
   const [copied, setCopied] = useState(false);
+  
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+
 
   // Fetch API keys for active project
   const fetchKeys = useCallback(async () => {
@@ -53,7 +56,7 @@ export default function ApiKeysPage() {
     try {
       setLoading(true);
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/projects/${activeProject.id}/keys`,
+        `${apiBase}/v1/projects/${activeProject.id}/keys`,
         {
           headers: { "Content-Type": "application/json" },
           credentials: "include",
@@ -85,7 +88,7 @@ export default function ApiKeysPage() {
 
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/projects/${activeProject.id}/keys`,
+        `${apiBase}/v1/projects/${activeProject.id}/keys`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -133,7 +136,7 @@ export default function ApiKeysPage() {
 
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/projects/${activeProject.id}/keys/${keyId}`,
+        `${apiBase}/v1/projects/${activeProject.id}/keys/${keyId}`,
         {
           method: "DELETE",
           credentials: "include",

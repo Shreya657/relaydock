@@ -40,6 +40,7 @@ export default function ProjectsPage() {
     apiKey: string;
   } | null>(null);
   const [copied, setCopied] = useState(false);
+     const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
   // 1. Create Project Handler
   const handleCreateProject = async (e: React.FormEvent) => {
@@ -49,7 +50,7 @@ export default function ProjectsPage() {
 
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/projects`,
+        `${apiBase}/v1/projects`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -95,7 +96,7 @@ export default function ProjectsPage() {
 
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/projects/${editingProject.id}`,
+        `${apiBase}/v1/projects/${editingProject.id}`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -133,7 +134,7 @@ export default function ProjectsPage() {
 
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/projects/${id}`,
+        `${apiBase}/v1/projects/${id}`,
         {
           method: "DELETE",
           credentials: "include",

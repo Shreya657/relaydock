@@ -65,14 +65,17 @@ export default function EndpointsPage() {
 const [gracePeriodHours, setGracePeriodHours] = useState<number>(24);
 const [isRotating, setIsRotating] = useState(false);
 
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+
 const handleRotateSecret = async (e: React.FormEvent) => {
   e.preventDefault();
   if (!activeProject || !rotatingEndpoint) return;
 
   setIsRotating(true);
+  
   try {
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/projects/${activeProject.id}/endpoints/${rotatingEndpoint.id}/rotate-secret`,
+      `${apiBase}/v1/projects/${activeProject.id}/endpoints/${rotatingEndpoint.id}/rotate-secret`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -105,7 +108,7 @@ const handleRotateSecret = async (e: React.FormEvent) => {
     try {
       setLoading(true);
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/projects/${activeProject.id}/endpoints`,
+        `${apiBase}/v1/projects/${activeProject.id}/endpoints`,
         {
           headers: { "Content-Type": "application/json" },
           credentials: "include",
@@ -146,7 +149,7 @@ const handleRotateSecret = async (e: React.FormEvent) => {
 
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/projects/${activeProject.id}/endpoints`,
+        `${apiBase}/v1/projects/${activeProject.id}/endpoints`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -188,7 +191,7 @@ const handleRotateSecret = async (e: React.FormEvent) => {
 
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/projects/${activeProject.id}/endpoints/${editingEndpoint.id}`,
+        `${apiBase}/v1/projects/${activeProject.id}/endpoints/${editingEndpoint.id}`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -222,7 +225,7 @@ const handleRotateSecret = async (e: React.FormEvent) => {
 
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/projects/${activeProject.id}/endpoints/${ep.id}`,
+        `${apiBase}/v1/projects/${activeProject.id}/endpoints/${ep.id}`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -251,7 +254,7 @@ const handleRotateSecret = async (e: React.FormEvent) => {
 
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/projects/${activeProject.id}/endpoints/${id}`,
+        `${apiBase}/v1/projects/${activeProject.id}/endpoints/${id}`,
         {
           method: "DELETE",
           credentials: "include",

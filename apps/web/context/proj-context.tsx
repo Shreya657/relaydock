@@ -38,7 +38,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     try {
       setLoading(true);
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/projects`,
+        `${process.env.NEXT_PUBLIC_API_URL}/v1/projects` || "http://localhost:3001/v1/projects",
         {
           headers: { "Content-Type": "application/json" },
           credentials: "include",

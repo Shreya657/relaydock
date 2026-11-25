@@ -123,9 +123,10 @@ export function SendTestEventModal({
     }
 
     setIsSending(true);
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
     try {
       const res = await fetch(
-        `http://localhost:3001/v1/projects/${projectId}/test-event`,
+        `${apiBase}/v1/projects/${projectId}/test-event`,
         {
           method: "POST",
           credentials: "include",

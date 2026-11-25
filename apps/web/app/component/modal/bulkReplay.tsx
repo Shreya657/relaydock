@@ -39,10 +39,10 @@ export function BulkReplayModal({
     setIsSubmitting(true);
     setError(null);
     setResultMessage(null);
-
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"; 
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/projects/${projectId}/deliveries/bulk-replay`,
+        `${apiBase}/v1/projects/${projectId}/deliveries/bulk-replay`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

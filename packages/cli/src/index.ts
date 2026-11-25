@@ -116,7 +116,7 @@ async function streamSseEvents(params: {
   if (res.status === 401 || res.status === 403 || res.status === 404) {
     const body = await res.json().catch(() => ({}));
     const err: any = new Error(body?.error || `HTTP ${res.status} from RelayDock API`);
-    err.fatal = true; // Do not retry invalid API key or missing source
+    err.fatal = true; // non-retryable invalid API key or missing source
     throw err;
   }
 
@@ -141,7 +141,6 @@ async function streamSseEvents(params: {
     for (const frame of frames) {
       const trimmed = frame.trim();
       if (!trimmed || trimmed.startsWith(":")) {
-        // Ignore empty lines and `: heartbeat` keep-alive comments
         continue;
       }
 
@@ -236,7 +235,7 @@ export async function forwardToLocalhost(
   }).catch(() => {});
 }
 
-// copy-pasteable usage examples to `relaydock --help`
+// usage examples to `relaydock --help`
 program.addHelpText(
   "after",
   `
@@ -255,7 +254,7 @@ ${pc.bold("How It Works:")}
 `
 );
 
-// `relaydock guide` command for step-by-step onboarding
+// `relaydock guide` 
 program
   .command("guide")
   .description("Show step-by-step instructions on setting up a local webhook tunnel")

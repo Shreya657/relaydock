@@ -66,7 +66,6 @@ describe("relaydock CLI", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
 
-    // 1st call: local target URL with hop-by-hop headers stripped
     const [targetUrl, targetInit] = fetchMock.mock.calls[0]!;
     expect(targetUrl).toBe("http://localhost:3000/api/webhooks");
     const forwardedHeaders = targetInit?.headers as Record<string, string>;
@@ -75,7 +74,6 @@ describe("relaydock CLI", () => {
     expect(forwardedHeaders["content-length"]).toBeUndefined();
     expect(forwardedHeaders["connection"]).toBeUndefined();
 
-    // 2nd call: /ack callback to RelayDock API
     const [ackUrl, ackInit] = fetchMock.mock.calls[1]!;
     expect(ackUrl).toBe("http://localhost:4000/v1/inbound/events/in_evt_1/ack");
     const ackBody = JSON.parse(ackInit?.body as string);

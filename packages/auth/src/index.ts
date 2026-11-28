@@ -43,6 +43,12 @@ export const auth = betterAuth({
     "http://localhost:9001",
     ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : []),
   ],
+  advanced: {
+    defaultCookieAttributes: {
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      secure: process.env.NODE_ENV === "production",
+    },
+  },
 
   emailAndPassword: {
     enabled: true,

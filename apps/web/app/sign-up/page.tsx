@@ -42,7 +42,8 @@ export default function SignUpPage() {
   const handleSocialSignUp = async (provider: "github" | "google") => {
     await authClient.signIn.social({
       provider,
-      callbackURL: "http://localhost:3000/dashboard",
+      callbackURL: `${window.location.origin}/dashboard`,
+      errorCallbackURL: `${window.location.origin}/sign-up`,
     });
   };
 

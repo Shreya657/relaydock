@@ -340,7 +340,7 @@ export function LandingSections() {
               href="/sign-up"
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-5 py-3 text-xs font-semibold text-zinc-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-300"
             >
-              Create Free Account
+             Go to dashboard
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link

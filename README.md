@@ -4,7 +4,7 @@
 
 RelayDock is a comprehensive, full-lifecycle webhook infrastructure platform designed for modern backends. It provides robust solutions for reliable outbound event delivery, real-time local inbound webhook tunneling, and AI-assisted debugging capabilities directly within your development environment.
 
-![RelayDock System Architecture](public/diagram.png)
+![RelayDock System Architecture](public/dia.png)
 
 ## Features
 

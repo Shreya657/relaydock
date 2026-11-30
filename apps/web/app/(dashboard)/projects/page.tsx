@@ -40,7 +40,7 @@ export default function ProjectsPage() {
     apiKey: string;
   } | null>(null);
   const [copied, setCopied] = useState(false);
-     const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
   // 1. Create Project Handler
   const handleCreateProject = async (e: React.FormEvent) => {
@@ -49,18 +49,15 @@ export default function ProjectsPage() {
     setCreateError(null);
 
     try {
-      const res = await fetch(
-        `${apiBase}/v1/projects`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({
-            name,
-            ...(description.trim() ? { description } : {}),
-          }),
-        }
-      );
+      const res = await fetch(`${apiBase}/v1/projects`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          name,
+          ...(description.trim() ? { description } : {}),
+        }),
+      });
 
       const body = await res.json();
       if (!res.ok) {
@@ -95,18 +92,15 @@ export default function ProjectsPage() {
     setEditError(null);
 
     try {
-      const res = await fetch(
-        `${apiBase}/v1/projects/${editingProject.id}`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({
-            name: editName,
-            description: editDescription,
-          }),
-        }
-      );
+      const res = await fetch(`${apiBase}/v1/projects/${editingProject.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          name: editName,
+          description: editDescription,
+        }),
+      });
 
       const body = await res.json();
       if (!res.ok) {
@@ -133,13 +127,10 @@ export default function ProjectsPage() {
     }
 
     try {
-      const res = await fetch(
-        `${apiBase}/v1/projects/${id}`,
-        {
-          method: "DELETE",
-          credentials: "include",
-        }
-      );
+      const res = await fetch(`${apiBase}/v1/projects/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
 
       if (res.ok) {
         await refreshProjects();
@@ -156,18 +147,20 @@ export default function ProjectsPage() {
   };
 
   return (
-    <div className="space-y-6 font-mono">
+    <div className="min-w-0 space-y-5 font-mono sm:space-y-6">
       {/* Header Bar */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Projects</h1>
-          <p className="text-xs text-zinc-400">
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+            Projects
+          </h1>
+          <p className="mt-0.5 text-xs leading-relaxed text-zinc-400">
             Create and manage isolated environments for webhooks, keys, and delivery streams
           </p>
         </div>
         <Button
           onClick={() => setIsCreateOpen(true)}
-          className="gap-2 bg-emerald-500 text-black hover:bg-emerald-400 text-xs font-semibold"
+          className="h-9 w-full justify-center gap-2 bg-emerald-500 text-xs font-semibold text-black hover:bg-emerald-400 sm:h-9 sm:w-auto"
         >
           <Plus className="h-4 w-4" />
           Create Project
@@ -176,7 +169,7 @@ export default function ProjectsPage() {
 
       {/* Projects Grid */}
       {loading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {[1, 2, 3].map((i) => (
             <div
               key={i}
@@ -185,28 +178,28 @@ export default function ProjectsPage() {
           ))}
         </div>
       ) : projects.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 p-12 text-center">
-          <FolderKanban className="h-10 w-10 text-zinc-600 mb-3" />
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 px-5 py-10 text-center sm:p-12">
+          <FolderKanban className="mb-3 h-10 w-10 text-zinc-600" />
           <h3 className="text-sm font-semibold text-zinc-300">No Projects Found</h3>
-          <p className="mt-1 text-xs text-zinc-500 max-w-sm">
-            You don't have any projects setup. Create your first project to generate API keys and configure webhook endpoints.
+          <p className="mt-1 max-w-sm text-xs text-zinc-500">
+            You don&apos;t have any projects setup. Create your first project to generate API keys and configure webhook endpoints.
           </p>
           <Button
             onClick={() => setIsCreateOpen(true)}
-            className="mt-4 gap-2 text-xs"
+            className="mt-4 w-full justify-center gap-2 text-xs sm:w-auto"
           >
             <Plus className="h-4 w-4" />
             Create Project
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {projects.map((p) => {
             const isActive = activeProject?.id === p.id;
             return (
               <div
                 key={p.id}
-                className={`group relative flex flex-col justify-between rounded-xl border p-5 transition ${
+                className={`group relative flex min-w-0 flex-col justify-between rounded-xl border p-4 transition sm:p-5 ${
                   isActive
                     ? "border-emerald-500/50 bg-emerald-500/5 shadow-lg shadow-emerald-500/5"
                     : "border-zinc-800 bg-zinc-900/40 hover:border-zinc-700 hover:bg-zinc-900/70"
@@ -214,19 +207,17 @@ export default function ProjectsPage() {
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
                         <FolderKanban className="h-3.5 w-3.5" />
                       </div>
-                      <div>
-                        <h3 className="text-sm font-bold text-white truncate max-w-[150px]">
-                          {p.name}
-                        </h3>
-                      </div>
+                      <h3 className="truncate text-sm font-bold text-white">
+                        {p.name}
+                      </h3>
                     </div>
 
                     {isActive && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-400 font-medium">
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
                         <Check className="h-3 w-3" />
                         Active
                       </span>
@@ -234,7 +225,7 @@ export default function ProjectsPage() {
                   </div>
 
                   {p.description ? (
-                    <p className="text-xs text-zinc-400 line-clamp-2">
+                    <p className="line-clamp-2 text-xs text-zinc-400">
                       {p.description}
                     </p>
                   ) : (
@@ -242,35 +233,35 @@ export default function ProjectsPage() {
                   )}
 
                   {/* Resource Counts from Backend _count */}
-                  <div className="grid grid-cols-3 gap-2 border-t border-zinc-800/80 pt-3 text-[11px] text-zinc-400">
-                    <div className="flex items-center gap-1">
-                      <Webhook className="h-3 w-3 text-teal-400" />
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-zinc-800/80 pt-3 text-[11px] text-zinc-400 sm:grid sm:grid-cols-3 sm:gap-2">
+                    <div className="flex items-center gap-1 whitespace-nowrap">
+                      <Webhook className="h-3 w-3 shrink-0 text-teal-400" />
                       <span>{p._count?.endpoints ?? 0} endpoints</span>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <Key className="h-3 w-3 text-emerald-400" />
+                    <div className="flex items-center gap-1 whitespace-nowrap">
+                      <Key className="h-3 w-3 shrink-0 text-emerald-400" />
                       <span>{p._count?.apiKeys ?? 0} keys</span>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <Activity className="h-3 w-3 text-cyan-400" />
+                    <div className="flex items-center gap-1 whitespace-nowrap">
+                      <Activity className="h-3 w-3 shrink-0 text-cyan-400" />
                       <span>{p._count?.events ?? 0} events</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Actions Bar */}
-                <div className="mt-5 flex items-center justify-between border-t border-zinc-800/80 pt-3">
+                <div className="mt-4 flex items-center justify-between gap-2 border-t border-zinc-800/80 pt-3 sm:mt-5">
                   <Button
                     variant={isActive ? "secondary" : "outline"}
                     size="sm"
                     onClick={() => setActiveProject(p)}
                     disabled={isActive}
-                    className="h-7 text-[11px]"
+                    className="h-8 text-[11px] sm:h-7"
                   >
                     {isActive ? "Active Workspace" : "Switch Workspace"}
                   </Button>
 
-                  <div className="flex items-center gap-1">
+                  <div className="flex shrink-0 items-center gap-1">
                     <Button
                       variant="ghost"
                       size="icon"
@@ -279,7 +270,7 @@ export default function ProjectsPage() {
                         setEditName(p.name);
                         setEditDescription(p.description || "");
                       }}
-                      className="h-7 w-7 text-zinc-400 hover:text-white"
+                      className="h-8 w-8 text-zinc-400 hover:text-white sm:h-7 sm:w-7"
                       title="Edit project"
                     >
                       <Edit2 className="h-3.5 w-3.5" />
@@ -289,7 +280,7 @@ export default function ProjectsPage() {
                       variant="ghost"
                       size="icon"
                       onClick={() => handleDeleteProject(p.id, p.name)}
-                      className="h-7 w-7 text-zinc-500 hover:text-red-400"
+                      className="h-8 w-8 text-zinc-500 hover:text-red-400 sm:h-7 sm:w-7"
                       title="Delete project"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -304,13 +295,16 @@ export default function ProjectsPage() {
 
       {/* 1. Create Project Modal Dialog */}
       {isCreateOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-xl border border-zinc-800 bg-zinc-950 p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-white">Create New Project</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <div className="max-h-[90dvh] w-full max-w-md space-y-4 overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-950 p-4 sm:p-6">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-bold text-white sm:text-lg">
+                Create New Project
+              </h2>
               <button
+                type="button"
                 onClick={() => setIsCreateOpen(false)}
-                className="text-zinc-500 hover:text-zinc-300"
+                className="rounded p-1 text-zinc-500 hover:text-zinc-300"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -346,19 +340,19 @@ export default function ProjectsPage() {
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-2">
+              <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end sm:gap-3">
                 <Button
                   type="button"
                   variant="ghost"
                   onClick={() => setIsCreateOpen(false)}
-                  className="text-xs"
+                  className="w-full text-xs sm:w-auto"
                 >
                   Cancel
                 </Button>
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="bg-emerald-500 text-black hover:bg-emerald-400 text-xs font-semibold"
+                  className="w-full bg-emerald-500 text-xs font-semibold text-black hover:bg-emerald-400 sm:w-auto"
                 >
                   {isSubmitting ? "Creating..." : "Create Project"}
                 </Button>
@@ -370,13 +364,16 @@ export default function ProjectsPage() {
 
       {/* 2. Edit Project Modal Dialog */}
       {editingProject && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-xl border border-zinc-800 bg-zinc-950 p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-white">Edit Project</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <div className="max-h-[90dvh] w-full max-w-md space-y-4 overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-950 p-4 sm:p-6">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-bold text-white sm:text-lg">
+                Edit Project
+              </h2>
               <button
+                type="button"
                 onClick={() => setEditingProject(null)}
-                className="text-zinc-500 hover:text-zinc-300"
+                className="rounded p-1 text-zinc-500 hover:text-zinc-300"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -410,19 +407,19 @@ export default function ProjectsPage() {
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-2">
+              <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end sm:gap-3">
                 <Button
                   type="button"
                   variant="ghost"
                   onClick={() => setEditingProject(null)}
-                  className="text-xs"
+                  className="w-full text-xs sm:w-auto"
                 >
                   Cancel
                 </Button>
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="bg-emerald-500 text-black hover:bg-emerald-400 text-xs font-semibold"
+                  className="w-full bg-emerald-500 text-xs font-semibold text-black hover:bg-emerald-400 sm:w-auto"
                 >
                   {isSubmitting ? "Saving..." : "Save Changes"}
                 </Button>
@@ -434,28 +431,28 @@ export default function ProjectsPage() {
 
       {/* 3. Raw API Key Reveal Modal (Shown after Project creation) */}
       {createdKeyData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-xl border border-emerald-500/40 bg-zinc-950 p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+          <div className="max-h-[90dvh] w-full max-w-lg space-y-4 overflow-y-auto rounded-xl border border-emerald-500/40 bg-zinc-950 p-4 sm:p-6">
             <div className="flex items-center gap-2 text-emerald-400">
-              <Key className="h-5 w-5" />
+              <Key className="h-5 w-5 shrink-0" />
               <h2 className="text-base font-bold text-white">
                 Default API Key Generated
               </h2>
             </div>
 
-            <p className="text-xs text-zinc-300">
-              Project <span className="font-bold text-white">"{createdKeyData.projectName}"</span> has been created. Save this API key now; it will not be displayed again.
+            <p className="text-xs leading-relaxed text-zinc-300">
+              Project <span className="break-words font-bold text-white">&quot;{createdKeyData.projectName}&quot;</span> has been created. Save this API key now; it will not be displayed again.
             </p>
 
             <div className="relative rounded-lg border border-zinc-800 bg-zinc-900 p-3">
-              <code className="text-xs text-emerald-400 break-all select-all font-mono">
+              <code className="block select-all break-all font-mono text-xs text-emerald-400">
                 {createdKeyData.apiKey}
               </code>
               <Button
                 size="sm"
                 variant="ghost"
                 onClick={() => copyToClipboard(createdKeyData.apiKey)}
-                className="mt-2 w-full gap-2 text-xs border border-zinc-700 bg-zinc-800 hover:bg-zinc-700"
+                className="mt-2.5 w-full gap-2 border border-zinc-700 bg-zinc-800 text-xs hover:bg-zinc-700"
               >
                 <Copy className="h-3.5 w-3.5 text-zinc-400" />
                 {copied ? "Copied to Clipboard!" : "Copy Secret Key"}
@@ -463,15 +460,15 @@ export default function ProjectsPage() {
             </div>
 
             <div className="flex items-start gap-2 rounded border border-amber-500/20 bg-amber-500/10 p-3 text-[11px] text-amber-400">
-              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-              <span>
-                Store this key securely in your environment variables (`RELAYDOCK_API_KEY`).
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span className="break-words">
+                Store this key securely in your environment variables (<code className="text-amber-300">RELAYDOCK_API_KEY</code>).
               </span>
             </div>
 
             <Button
               onClick={() => setCreatedKeyData(null)}
-              className="w-full text-xs font-semibold bg-zinc-100 text-black hover:bg-zinc-200"
+              className="w-full bg-zinc-100 text-xs font-semibold text-black hover:bg-zinc-200"
             >
               I Have Saved My Secret Key
             </Button>

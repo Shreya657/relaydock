@@ -84,14 +84,16 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-6 font-mono">
+    <div className="min-w-0 space-y-5 font-mono sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Overview</h1>
-          <p className="text-xs text-zinc-400">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+            Overview
+          </h1>
+          <p className="truncate text-xs text-zinc-400">
             Live telemetry for{" "}
-            <span className="text-emerald-400 font-semibold">
+            <span className="font-semibold text-emerald-400">
               {activeProject ? activeProject.name : "your workspace"}
             </span>
           </p>
@@ -103,7 +105,7 @@ export default function DashboardPage() {
             size="sm"
             onClick={fetchStats}
             disabled={loading}
-            className="h-8 gap-1.5 text-xs border-zinc-800"
+            className="h-9 w-full justify-center gap-1.5 border-zinc-800 text-xs sm:h-8 sm:w-auto"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh Metrics
@@ -112,14 +114,14 @@ export default function DashboardPage() {
       </div>
 
       {!activeProject ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 p-12 text-center">
-          <FolderKanban className="h-10 w-10 text-zinc-600 mb-3" />
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 px-5 py-10 text-center sm:p-12">
+          <FolderKanban className="mb-3 h-10 w-10 text-zinc-600" />
           <h3 className="text-sm font-semibold text-zinc-300">No Active Project</h3>
-          <p className="mt-1 text-xs text-zinc-500 max-w-sm">
+          <p className="mt-1 max-w-sm text-xs text-zinc-500">
             Create your first project to start ingesting webhook events and monitoring deliveries.
           </p>
-          <Link href="/projects">
-            <Button className="mt-4 bg-emerald-500 text-black hover:bg-emerald-400 text-xs font-semibold">
+          <Link href="/projects" className="mt-4 w-full sm:w-auto">
+            <Button className="w-full bg-emerald-500 text-xs font-semibold text-black hover:bg-emerald-400 sm:w-auto">
               Go to Projects
             </Button>
           </Link>
@@ -127,13 +129,13 @@ export default function DashboardPage() {
       ) : (
         <>
           {/* 4 Live KPI Cards */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 sm:p-5">
               <div className="flex items-center justify-between text-zinc-400">
                 <span className="text-[11px] uppercase tracking-wider">Delivery Rate</span>
-                <Gauge className="h-4 w-4 text-emerald-400" />
+                <Gauge className="h-4 w-4 shrink-0 text-emerald-400" />
               </div>
-              <div className="mt-3 text-2xl font-bold text-white">
+              <div className="mt-2.5 text-2xl font-bold text-white sm:mt-3">
                 {loading ? "—" : `${stats?.successRate ?? 100}%`}
               </div>
               <p className="mt-1 text-[11px] text-zinc-500">
@@ -143,13 +145,13 @@ export default function DashboardPage() {
 
             <Link
               href="/events"
-              className="group rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 transition hover:border-zinc-700 hover:bg-zinc-900"
+              className="group rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 transition hover:border-zinc-700 hover:bg-zinc-900 sm:p-5"
             >
               <div className="flex items-center justify-between text-zinc-400">
                 <span className="text-[11px] uppercase tracking-wider">Total Events</span>
-                <Activity className="h-4 w-4 text-cyan-400" />
+                <Activity className="h-4 w-4 shrink-0 text-cyan-400" />
               </div>
-              <div className="mt-3 flex items-baseline justify-between">
+              <div className="mt-2.5 flex items-baseline justify-between sm:mt-3">
                 <span className="text-2xl font-bold text-white">
                   {loading ? "—" : stats?.counts.events ?? 0}
                 </span>
@@ -162,13 +164,13 @@ export default function DashboardPage() {
 
             <Link
               href="/endpoints"
-              className="group rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 transition hover:border-zinc-700 hover:bg-zinc-900"
+              className="group rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 transition hover:border-zinc-700 hover:bg-zinc-900 sm:p-5"
             >
               <div className="flex items-center justify-between text-zinc-400">
                 <span className="text-[11px] uppercase tracking-wider">Endpoints</span>
-                <Webhook className="h-4 w-4 text-teal-400" />
+                <Webhook className="h-4 w-4 shrink-0 text-teal-400" />
               </div>
-              <div className="mt-3 flex items-baseline justify-between">
+              <div className="mt-2.5 flex items-baseline justify-between sm:mt-3">
                 <span className="text-2xl font-bold text-white">
                   {loading ? "—" : stats?.counts.endpoints ?? 0}
                 </span>
@@ -181,13 +183,13 @@ export default function DashboardPage() {
 
             <Link
               href="/api-keys"
-              className="group rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 transition hover:border-zinc-700 hover:bg-zinc-900"
+              className="group rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 transition hover:border-zinc-700 hover:bg-zinc-900 sm:p-5"
             >
               <div className="flex items-center justify-between text-zinc-400">
                 <span className="text-[11px] uppercase tracking-wider">API Keys</span>
-                <KeyRound className="h-4 w-4 text-emerald-400" />
+                <KeyRound className="h-4 w-4 shrink-0 text-emerald-400" />
               </div>
-              <div className="mt-3 flex items-baseline justify-between">
+              <div className="mt-2.5 flex items-baseline justify-between sm:mt-3">
                 <span className="text-2xl font-bold text-white">
                   {loading ? "—" : stats?.counts.apiKeys ?? 0}
                 </span>
@@ -202,7 +204,7 @@ export default function DashboardPage() {
           {/* Queue Breakdown + Recent Events Split */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Queue Status Breakdown */}
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 lg:col-span-5 space-y-4">
+            <div className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5 lg:col-span-5">
               <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
                 Delivery Queue Breakdown
               </h2>
@@ -210,7 +212,7 @@ export default function DashboardPage() {
               <div className="space-y-3 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-2 text-emerald-400">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                     Succeeded
                   </span>
                   <span className="font-bold text-white">
@@ -220,7 +222,7 @@ export default function DashboardPage() {
 
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-2 text-amber-400">
-                    <RefreshCw className="h-3.5 w-3.5" />
+                    <RefreshCw className="h-3.5 w-3.5 shrink-0" />
                     Retrying
                   </span>
                   <span className="font-bold text-white">
@@ -230,7 +232,7 @@ export default function DashboardPage() {
 
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-2 text-zinc-300">
-                    <Clock className="h-3.5 w-3.5" />
+                    <Clock className="h-3.5 w-3.5 shrink-0" />
                     Pending / Processing
                   </span>
                   <span className="font-bold text-white">
@@ -241,7 +243,7 @@ export default function DashboardPage() {
 
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-2 text-red-400">
-                    <XCircle className="h-3.5 w-3.5" />
+                    <XCircle className="h-3.5 w-3.5 shrink-0" />
                     Failed (Exhausted)
                   </span>
                   <span className="font-bold text-white">
@@ -252,14 +254,14 @@ export default function DashboardPage() {
             </div>
 
             {/* Recent Events Feed */}
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 lg:col-span-7 space-y-4">
-              <div className="flex items-center justify-between">
+            <div className="min-w-0 space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5 lg:col-span-7">
+              <div className="flex items-center justify-between gap-2">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
                   Recent Events
                 </h2>
                 <Link
                   href="/events"
-                  className="text-[11px] text-emerald-400 hover:underline"
+                  className="shrink-0 text-[11px] text-emerald-400 hover:underline"
                 >
                   View Full Stream →
                 </Link>
@@ -281,16 +283,18 @@ export default function DashboardPage() {
                       <Link
                         key={evt.id}
                         href="/events"
-                        className="flex items-center justify-between py-2.5 text-xs hover:bg-zinc-900/60 px-2 rounded transition"
+                        className="flex flex-col gap-1.5 rounded px-2 py-2.5 text-xs transition hover:bg-zinc-900/60 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                       >
-                        <div className="flex items-center gap-2.5">
-                          <span className="rounded border border-cyan-500/20 bg-cyan-500/10 px-2 py-0.5 text-[11px] font-semibold text-cyan-300">
+                        <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+                          <span className="max-w-[160px] shrink-0 truncate rounded border border-cyan-500/20 bg-cyan-500/10 px-2 py-0.5 text-[11px] font-semibold text-cyan-300 sm:max-w-none">
                             {evt.eventType}
                           </span>
-                          <code className="text-[11px] text-zinc-500">{evt.id}</code>
+                          <code className="min-w-0 truncate text-[11px] text-zinc-500">
+                            {evt.id}
+                          </code>
                         </div>
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
                           <span
                             className={`text-[10px] font-semibold ${
                               failed

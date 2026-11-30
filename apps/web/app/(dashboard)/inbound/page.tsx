@@ -325,35 +325,35 @@ export default function InboundSourcesPage() {
   }
 
   return (
-    <div className="space-y-6 font-mono">
+    <div className="min-w-0 space-y-5 font-mono sm:space-y-6">
       {/* Toast Notification */}
       {toast && (
         <div
-          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border px-4 py-3 text-xs font-medium shadow-xl backdrop-blur-xs ${
+          className={`fixed inset-x-4 bottom-4 z-50 flex items-center gap-2 rounded-xl border px-4 py-3 text-xs font-medium shadow-xl backdrop-blur-xs sm:inset-x-auto sm:bottom-5 sm:right-5 sm:max-w-md ${
             toast.type === "success"
               ? "border-emerald-500/30 bg-zinc-950/95 text-emerald-300"
               : "border-red-500/30 bg-zinc-950/95 text-red-300"
           }`}
         >
           <AlertCircle className="h-4 w-4 shrink-0" />
-          <span>{toast.text}</span>
+          <span className="min-w-0 break-words">{toast.text}</span>
         </div>
       )}
 
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-white">
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
               Inbound Tunnels &amp; Request Logs
             </h1>
             {activeProject && (
-              <span className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-[11px] text-zinc-400">
+              <span className="max-w-full truncate rounded-md border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-[11px] text-zinc-400">
                 {activeProject.name}
               </span>
             )}
           </div>
-          <p className="mt-1 text-xs text-zinc-400">
+          <p className="mt-1 text-xs leading-relaxed text-zinc-400">
             Capture incoming provider webhooks in Postgres, stream to localhost via SSE, and replay on demand
           </p>
         </div>
@@ -362,7 +362,7 @@ export default function InboundSourcesPage() {
           size="sm"
           onClick={() => setShowCreate((v) => !v)}
           disabled={!activeProject}
-          className="h-8 gap-1.5 bg-emerald-500 text-xs font-semibold text-black hover:bg-emerald-400"
+          className="h-9 w-full shrink-0 justify-center gap-1.5 bg-emerald-500 text-xs font-semibold text-black hover:bg-emerald-400 sm:h-8 sm:w-auto"
         >
           <Plus className="h-3.5 w-3.5" />
           New Inbound Source
@@ -373,9 +373,9 @@ export default function InboundSourcesPage() {
       {showCreate && (
         <form
           onSubmit={handleCreateSource}
-          className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4"
+          className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-3.5 sm:p-4"
         >
-          <div className="flex items-center justify-between border-b border-zinc-800/80 pb-2.5">
+          <div className="flex flex-col gap-1 border-b border-zinc-800/80 pb-2.5 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-200">
               Create Permanent Inbound URL
             </h2>
@@ -406,13 +406,13 @@ export default function InboundSourcesPage() {
             </div>
           </div>
 
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => setShowCreate(false)}
-              className="h-8 border-zinc-800 text-xs text-zinc-400 hover:text-zinc-200"
+              className="h-8 w-full border-zinc-800 text-xs text-zinc-400 hover:text-zinc-200 sm:w-auto"
             >
               Cancel
             </Button>
@@ -420,7 +420,7 @@ export default function InboundSourcesPage() {
               type="submit"
               size="sm"
               disabled={creating}
-              className="h-8 bg-emerald-500 text-xs font-semibold text-black hover:bg-emerald-400"
+              className="h-8 w-full bg-emerald-500 text-xs font-semibold text-black hover:bg-emerald-400 sm:w-auto"
             >
               {creating ? "Creating..." : "Generate URL"}
             </Button>
@@ -430,7 +430,7 @@ export default function InboundSourcesPage() {
 
       {/* Main Workspace */}
       {!activeProject ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 p-12 text-center">
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 px-5 py-10 text-center sm:p-12">
           <FolderKanban className="mb-3 h-10 w-10 text-zinc-600" />
           <h3 className="text-sm font-semibold text-zinc-300">No Active Project</h3>
           <p className="mt-1 text-xs text-zinc-500">
@@ -439,11 +439,11 @@ export default function InboundSourcesPage() {
         </div>
       ) : loadingSources ? (
         <div className="space-y-2.5">
-          <div className="h-10 w-72 animate-pulse rounded-xl border border-zinc-800 bg-zinc-900/40" />
+          <div className="h-10 w-full max-w-xs animate-pulse rounded-xl border border-zinc-800 bg-zinc-900/40" />
           <div className="h-24 animate-pulse rounded-xl border border-zinc-800 bg-zinc-900/40" />
         </div>
       ) : sources.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 p-12 text-center">
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 px-5 py-10 text-center sm:p-12">
           <Globe className="mb-3 h-10 w-10 text-zinc-600" />
           <h3 className="text-sm font-semibold text-zinc-300">No Inbound Sources Yet</h3>
           <p className="mt-1 max-w-md text-xs text-zinc-500">
@@ -453,25 +453,28 @@ export default function InboundSourcesPage() {
       ) : (
         <>
           {/* Source Selector Tabs */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:flex-wrap sm:pb-0 [&::-webkit-scrollbar]:hidden">
             {sources.map((src) => {
               const active = selectedSource?.id === src.id;
               return (
                 <button
                   key={src.id}
+                  type="button"
                   onClick={() => setSelectedSource(src)}
-                  className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs transition ${
+                  className={`flex shrink-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-xs transition ${
                     active
                       ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
                       : "border-zinc-800 bg-zinc-900/40 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
                   }`}
                 >
                   <span
-                    className={`h-1.5 w-1.5 rounded-full ${
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                       active ? "bg-emerald-400" : "bg-zinc-600"
                     }`}
                   />
-                  <span className="font-semibold">{src.name}</span>
+                  <span className="max-w-[140px] truncate font-semibold sm:max-w-none">
+                    {src.name}
+                  </span>
                   <span className="rounded border border-zinc-800 bg-zinc-950 px-1.5 py-0.5 text-[10px] text-zinc-400">
                     {src.token}
                   </span>
@@ -482,15 +485,16 @@ export default function InboundSourcesPage() {
 
           {/* Active Source Connection Strip */}
           {selectedSource && (
-            <div className="grid gap-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 lg:grid-cols-2">
-              <div className="space-y-1.5">
+            <div className="grid min-w-0 gap-3.5 rounded-xl border border-zinc-800 bg-zinc-900/40 p-3.5 sm:gap-4 sm:p-4 lg:grid-cols-2">
+              <div className="min-w-0 space-y-1.5">
                 <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-                  <Radio className="h-3.5 w-3.5 text-emerald-400" />
+                  <Radio className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
                   1. Permanent Public Ingress URL
                 </span>
-                <div className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-emerald-400">
-                  <span className="truncate">{publicWebhookUrl}</span>
+                <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-emerald-400">
+                  <span className="min-w-0 truncate">{publicWebhookUrl}</span>
                   <button
+                    type="button"
                     onClick={() => copyText("url", publicWebhookUrl)}
                     className="shrink-0 rounded p-1 text-zinc-400 hover:bg-zinc-900 hover:text-white"
                     title="Copy Public URL"
@@ -504,14 +508,15 @@ export default function InboundSourcesPage() {
                 </div>
               </div>
 
-              <div className="space-y-1.5">
+              <div className="min-w-0 space-y-1.5">
                 <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-                  <Terminal className="h-3.5 w-3.5 text-zinc-300" />
+                  <Terminal className="h-3.5 w-3.5 shrink-0 text-zinc-300" />
                   2. Stream to Localhost via CLI
                 </span>
-                <div className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-300">
-                  <span className="truncate">{cliCommand}</span>
+                <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-300">
+                  <span className="min-w-0 truncate">{cliCommand}</span>
                   <button
+                    type="button"
                     onClick={() => copyText("cli", cliCommand)}
                     className="shrink-0 rounded p-1 text-zinc-400 hover:bg-zinc-900 hover:text-white"
                     title="Copy CLI Command"
@@ -528,11 +533,11 @@ export default function InboundSourcesPage() {
           )}
 
           {/* Split-Pane Log Stream & Deep Inspector */}
-          <div className="grid gap-4 lg:grid-cols-12">
+          <div className="grid min-w-0 gap-4 lg:grid-cols-12">
             {/* Left: Paginated Request Log Stream (9 per page) */}
-            <div className="flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40 lg:col-span-5">
+            <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40 lg:col-span-5">
               <div className="space-y-3 border-b border-zinc-800 bg-zinc-950/60 p-3.5">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
                     Ingress Logs ({totalEvents})
                   </span>
@@ -541,7 +546,7 @@ export default function InboundSourcesPage() {
                     size="sm"
                     onClick={fetchEvents}
                     disabled={loadingEvents}
-                    className="h-7 gap-1.5 border-zinc-800 bg-zinc-900/60 px-2.5 text-[11px] text-zinc-300 hover:bg-zinc-800"
+                    className="h-7 shrink-0 gap-1.5 border-zinc-800 bg-zinc-900/60 px-2.5 text-[11px] text-zinc-300 hover:bg-zinc-800"
                   >
                     <RefreshCw className={`h-3 w-3 ${loadingEvents ? "animate-spin" : ""}`} />
                     Refresh
@@ -561,12 +566,13 @@ export default function InboundSourcesPage() {
                 </div>
 
                 {/* Status Filter Pills */}
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] sm:flex-wrap sm:pb-0 [&::-webkit-scrollbar]:hidden">
                   {(["ALL", "SUCCESS", "FAILED", "PENDING"] as StatusFilter[]).map((filter) => (
                     <button
                       key={filter}
+                      type="button"
                       onClick={() => setStatusFilter(filter)}
-                      className={`rounded-md px-2.5 py-1 text-[10px] font-semibold transition ${
+                      className={`shrink-0 rounded-md px-2.5 py-1 text-[10px] font-semibold transition ${
                         statusFilter === filter
                           ? "bg-emerald-500 text-black"
                           : "border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200"
@@ -607,14 +613,15 @@ export default function InboundSourcesPage() {
                     return (
                       <button
                         key={ev.id}
+                        type="button"
                         onClick={() => setSelectedEvent(ev)}
-                        className={`flex w-full items-center justify-between px-4 py-3 text-left transition ${
+                        className={`flex w-full items-center justify-between gap-2 px-3.5 py-3 text-left transition sm:px-4 ${
                           isSelected
                             ? "border-l-2 border-l-emerald-400 bg-emerald-500/10"
                             : "hover:bg-zinc-900/80"
                         }`}
                       >
-                        <div className="min-w-0 space-y-1.5">
+                        <div className="min-w-0 flex-1 space-y-1.5">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span className="rounded border border-zinc-700 bg-zinc-950 px-1.5 py-0.5 text-[10px] font-bold text-zinc-200">
                               {ev.method}
@@ -637,7 +644,7 @@ export default function InboundSourcesPage() {
                             )}
 
                             {eventLabel && (
-                              <span className="truncate rounded border border-emerald-500/20 bg-emerald-500/5 px-1.5 py-0.5 text-[10px] text-emerald-300">
+                              <span className="max-w-[160px] truncate rounded border border-emerald-500/20 bg-emerald-500/5 px-1.5 py-0.5 text-[10px] text-emerald-300">
                                 {eventLabel}
                               </span>
                             )}
@@ -651,7 +658,7 @@ export default function InboundSourcesPage() {
 
                           <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-500">
                             <span className="inline-flex items-center gap-1">
-                              <Clock className="h-3 w-3" />
+                              <Clock className="h-3 w-3 shrink-0" />
                               {formatRelativeTime(ev.createdAt)}
                             </span>
                             <span>•</span>
@@ -666,14 +673,14 @@ export default function InboundSourcesPage() {
               )}
 
               {/* Pagination Footer (9 per page) */}
-              <div className="mt-auto flex items-center justify-between border-t border-zinc-800 bg-zinc-950/60 px-3.5 py-2.5 text-[11px] text-zinc-400">
-                <span>
+              <div className="mt-auto flex items-center justify-between gap-2 border-t border-zinc-800 bg-zinc-950/60 px-3.5 py-2.5 text-[11px] text-zinc-400">
+                <span className="truncate">
                   Page <strong className="text-zinc-200">{page}</strong> of{" "}
                   <strong className="text-zinc-200">{totalPages}</strong>{" "}
                   <span className="text-zinc-500">({totalEvents})</span>
                 </span>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex shrink-0 items-center gap-1.5">
                   <Button
                     variant="outline"
                     size="sm"
@@ -699,23 +706,24 @@ export default function InboundSourcesPage() {
             </div>
 
             {/* Right: Deep Event & Delivery Log Inspector */}
-            <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40 lg:col-span-7">
+            <div className="min-w-0 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40 lg:col-span-7">
               {!selectedEvent ? (
-                <div className="flex h-full min-h-[420px] items-center justify-center p-8 text-center text-xs text-zinc-500">
+                <div className="flex h-full min-h-[260px] items-center justify-center p-6 text-center text-xs text-zinc-500 sm:min-h-[420px] sm:p-8">
                   Select a captured webhook on the left to inspect its delivery timeline, payload, and headers
                 </div>
               ) : (
-                <div className="divide-y divide-zinc-800">
+                <div className="min-w-0 divide-y divide-zinc-800">
                   {/* Top Metadata Bar */}
-                  <div className="flex flex-wrap items-start justify-between gap-3 bg-zinc-950/40 p-4">
-                    <div className="space-y-1">
+                  <div className="flex flex-col justify-between gap-3 bg-zinc-950/40 p-3.5 sm:flex-row sm:flex-wrap sm:items-start sm:p-4">
+                    <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-zinc-100">
+                        <span className="truncate text-xs font-bold text-zinc-100">
                           {selectedEvent.id}
                         </span>
                         <button
+                          type="button"
                           onClick={() => copyText("evId", selectedEvent.id)}
-                          className="text-zinc-500 hover:text-zinc-200"
+                          className="shrink-0 text-zinc-500 hover:text-zinc-200"
                           title="Copy Event ID"
                         >
                           {copiedKey === "evId" ? (
@@ -743,10 +751,10 @@ export default function InboundSourcesPage() {
                         )}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-500">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-zinc-500">
                         <span>IP: {selectedEvent.sourceIp || "Unknown"}</span>
                         <span>•</span>
-                        <span>{selectedEvent.contentType || "text/plain"}</span>
+                        <span className="break-all">{selectedEvent.contentType || "text/plain"}</span>
                         <span>•</span>
                         <span>{new Blob([selectedEvent.rawBody]).size} bytes</span>
                       </div>
@@ -757,7 +765,7 @@ export default function InboundSourcesPage() {
                       variant="outline"
                       onClick={() => handleReplay(selectedEvent.id)}
                       disabled={replayingId === selectedEvent.id}
-                      className="h-8 gap-1.5 border-amber-500/30 bg-amber-500/10 text-xs font-semibold text-amber-400 hover:bg-amber-500/20"
+                      className="h-8 w-full shrink-0 justify-center gap-1.5 border-amber-500/30 bg-amber-500/10 text-xs font-semibold text-amber-400 hover:bg-amber-500/20 sm:w-auto"
                     >
                       <RotateCcw
                         className={`h-3.5 w-3.5 ${
@@ -769,9 +777,9 @@ export default function InboundSourcesPage() {
                   </div>
 
                   {/* Local Delivery & Replay Log Timeline */}
-                  <div className="space-y-2.5 p-4">
+                  <div className="min-w-0 space-y-2.5 p-3.5 sm:p-4">
                     <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-                      <Activity className="h-3.5 w-3.5 text-emerald-400" />
+                      <Activity className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
                       Local Forwarding History (
                       {selectedEvent.attempts?.length ?? selectedEvent.forwardedCount})
                     </span>
@@ -787,9 +795,9 @@ export default function InboundSourcesPage() {
                           return (
                             <div
                               key={att.id}
-                              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs"
+                              className="flex flex-col justify-between gap-1.5 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:gap-2"
                             >
-                              <div className="flex min-w-0 items-center gap-2">
+                              <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
                                 {ok ? (
                                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
                                 ) : (
@@ -821,20 +829,20 @@ export default function InboundSourcesPage() {
                                 </span>
 
                                 {att.targetUrl && (
-                                  <span className="inline-flex items-center gap-1 truncate text-[11px] text-zinc-400">
+                                  <span className="inline-flex min-w-0 max-w-full items-center gap-1 text-[11px] text-zinc-400">
                                     <ArrowUpRight className="h-3 w-3 shrink-0 text-zinc-500" />
                                     <span className="truncate">{att.targetUrl}</span>
                                   </span>
                                 )}
 
                                 {att.errorMessage && (
-                                  <span className="truncate text-[11px] text-red-400">
+                                  <span className="break-all text-[11px] text-red-400">
                                     ({att.errorMessage})
                                   </span>
                                 )}
                               </div>
 
-                              <div className="flex shrink-0 items-center gap-2 text-[11px] text-zinc-500">
+                              <div className="flex shrink-0 items-center justify-between gap-2 text-[11px] text-zinc-500 sm:justify-end">
                                 {att.durationMs !== null && att.durationMs !== undefined && (
                                   <span className="text-zinc-400">{att.durationMs}ms</span>
                                 )}
@@ -845,7 +853,7 @@ export default function InboundSourcesPage() {
                         })}
                       </div>
                     ) : (
-                      <div className="rounded-lg border border-dashed border-zinc-800 px-3 py-2.5 text-[11px] text-zinc-500">
+                      <div className="rounded-lg border border-dashed border-zinc-800 px-3 py-2.5 text-[11px] leading-relaxed text-zinc-500">
                         {selectedEvent.forwardedCount > 0
                           ? `Forwarded ${selectedEvent.forwardedCount} time(s) • Latest status: ${
                               selectedEvent.lastStatusCode ?? "Unknown"
@@ -856,14 +864,15 @@ export default function InboundSourcesPage() {
                   </div>
 
                   {/* Tabbed Payload / Headers / Query Inspector */}
-                  <div className="space-y-3 p-4">
-                    <div className="flex items-center justify-between border-b border-zinc-800 pb-2.5">
-                      <div className="flex gap-1.5">
+                  <div className="min-w-0 space-y-3 p-3.5 sm:p-4">
+                    <div className="flex flex-col gap-2 border-b border-zinc-800 pb-2.5 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] sm:pb-0 [&::-webkit-scrollbar]:hidden">
                         {(["BODY", "HEADERS", "QUERY"] as InspectorTab[]).map((tab) => (
                           <button
                             key={tab}
+                            type="button"
                             onClick={() => setActiveTab(tab)}
-                            className={`rounded-md px-2.5 py-1 text-[10px] font-semibold transition ${
+                            className={`shrink-0 rounded-md px-2.5 py-1 text-[10px] font-semibold transition ${
                               activeTab === tab
                                 ? "bg-emerald-500 text-black"
                                 : "border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200"
@@ -891,7 +900,7 @@ export default function InboundSourcesPage() {
                               : JSON.stringify(selectedEvent.query || {}, null, 2)
                           )
                         }
-                        className="h-7 gap-1.5 text-[11px] text-zinc-400 hover:text-white"
+                        className="h-7 shrink-0 self-end gap-1.5 text-[11px] text-zinc-400 hover:text-white sm:self-auto"
                       >
                         {copiedKey === "tabContent" ? (
                           <>
@@ -908,19 +917,19 @@ export default function InboundSourcesPage() {
                     </div>
 
                     {activeTab === "BODY" && (
-                      <pre className="max-h-72 overflow-auto rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 text-[11px] leading-relaxed text-emerald-300">
+                      <pre className="max-h-72 max-w-full overflow-auto rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 text-[11px] leading-relaxed text-emerald-300">
                         {formatJsonIfPossible(selectedEvent.rawBody)}
                       </pre>
                     )}
 
                     {activeTab === "HEADERS" && (
-                      <pre className="max-h-72 overflow-auto rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 text-[11px] leading-relaxed text-zinc-300">
+                      <pre className="max-h-72 max-w-full overflow-auto rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 text-[11px] leading-relaxed text-zinc-300">
                         {JSON.stringify(selectedEvent.headers, null, 2)}
                       </pre>
                     )}
 
                     {activeTab === "QUERY" && (
-                      <pre className="max-h-72 overflow-auto rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 text-[11px] leading-relaxed text-zinc-300">
+                      <pre className="max-h-72 max-w-full overflow-auto rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 text-[11px] leading-relaxed text-zinc-300">
                         {selectedEvent.query && Object.keys(selectedEvent.query).length > 0
                           ? JSON.stringify(selectedEvent.query, null, 2)
                           : "(no query parameters)"}

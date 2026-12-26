@@ -17,16 +17,20 @@
   "dependencies": {
     "@fastify/cors": "^11.4.0",
     "@fastify/rate-limit": "^11.3.0",
+    "@langchain/langgraph": "^1.8.2",
+    "@langchain/langgraph-checkpoint-postgres": "^1.2.0",
     "@relaydock/auth": "workspace:*",
     "@relaydock/db": "workspace:*",
     "better-auth": "^1.7.14",
     "dotenv": "^18.0.9",
     "fastify": "^5.12.7",
     "fastify-plugin": "^6.0.1",
+    "pg": "^8.23.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "@types/pg": "^8.23.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.1"

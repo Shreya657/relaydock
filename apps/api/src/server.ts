@@ -16,6 +16,7 @@ import { rollSecretRoutes } from "./routes/rollSecret.js";
 import { bulkReplayHandler } from "./routes/bulkReplay.js";
 import { inboundRoutes } from "./routes/inbound.js";
 import rateLimit from "@fastify/rate-limit";
+import { copilotRoutes } from "./routes/copilot.js";
 
 const app = Fastify({
   logger: true,
@@ -149,7 +150,7 @@ const start = async () => {
     app.register(rollSecretRoutes);
     app.register(bulkReplayHandler)
     app.register(inboundRoutes);
-
+app.register(copilotRoutes);
    await app.listen({
   port: Number(process.env.PORT) || 3001,
   host: "0.0.0.0",

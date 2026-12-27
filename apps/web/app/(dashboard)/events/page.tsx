@@ -27,6 +27,7 @@ import {
 import { useProject } from "@/context/proj-context";
 import { EndpointOption, SendTestEventModal } from "@/app/component/modal/sendTest";
 import { BulkReplayModal } from "@/app/component/modal/bulkReplay";
+import { CopilotDiagnoseCard } from "@/app/component/copilotDiagnosed";
 
 type DeliveryStatus = "PENDING" | "PROCESSING" | "SUCCESS" | "RETRYING" | "FAILED";
 
@@ -760,6 +761,20 @@ export default function EventsPage() {
                                   : "Replay"}
                               </Button>
                             </div>
+
+                            {/* AI Incident Copilot (renders only when status === "FAILED") */}
+                            <CopilotDiagnoseCard
+                              deliveryId={delivery.id}
+                              status={delivery.status}
+                              apiBaseUrl={apiBase}
+                              onActionComplete={async () => {
+                                await Promise.all([
+                                  fetchEventDetail(selectedEventId, true),
+                                  fetchEvents(true),
+                                ]);
+                              }}
+                            />
+
 
                             {/* Attempt Logs List */}
                             <div className="space-y-2 border-t border-zinc-800/80 pt-3">

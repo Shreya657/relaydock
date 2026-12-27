@@ -114,6 +114,7 @@ async function inspectNetwork(state: typeof CopilotState.State) {
 }
 
 //  Single Groq LLM Synthesis 
+// In apps/api/src/copilot/graph.ts — replace synthesize()
 async function synthesize(state: typeof CopilotState.State) {
   const res = await fetch(GROQ_URL, {
     method: "POST",
@@ -123,11 +124,17 @@ async function synthesize(state: typeof CopilotState.State) {
     },
     body: JSON.stringify({
       model: MODEL,
+      temperature: 0,
+      response_format: { type: "json_object" },
       messages: [
         {
           role: "system",
-          content:
-            "You are RelayDock's webhook incident copilot. In 2-3 crisp sentences, explain the root cause and what the developer should check before replaying.",
+          content: `You are RelayDock's webhook incident copilot.
+Return ONLY valid JSON with these exact keys (plain text, NO markdown, NO backticks, NO bold asterisks):
+{
+  "rootCause": "One crisp sentence stating the exact cause.",
+  "nextSteps": ["Short actionable step 1", "Short actionable step 2"]
+}`,
         },
         {
           role: "user",
@@ -144,11 +151,26 @@ async function synthesize(state: typeof CopilotState.State) {
   const data = (await res.json()) as {
     choices: Array<{ message: { content: string } }>;
   };
-  const summary = data?.choices[0]?.message.content;
+
+  let summary = data?.choices?.[0]?.message?.content ?? "Unable to synthesize diagnosis.";
+  try {
+    const parsed = JSON.parse(summary) as {
+      rootCause: string;
+      nextSteps: string[];
+    };
+    summary = JSON.stringify(parsed);
+  } catch {
+    // Fallback if model somehow didn't return valid JSON
+  }
+
   const d = state.delivery;
 
+  // Deterministic action logic: never propose blind replay for permanent client errors (400/404/410)
+  const isNonRetryableClientError =
+    d?.statusCode === 400 || d?.statusCode === 404 || d?.statusCode === 410;
+
   const proposedAction =
-    !d || d.status !== "FAILED"
+    !d || d.status !== "FAILED" || isNonRetryableClientError
       ? "no_action"
       : d.dlqCount > 1
         ? "bulk_replay_dlq"
